@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Introductory Notes on Sets — Interactive Digital Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#eef2f6; --card:#ffffff; --ink:#182235; --ink-soft:#586278; --ink-faint:#8b95a7;
+  --line:#d7dfe8; --line-soft:#e6ecf2;
+  --set-a:#2f6fb0; --set-b:#e0a23b; --overlap:#4f7a5e;
+  --ai:#7a54c9; --ai-soft:#f1ecfb; --ai-line:#d9caf3;
+  --ok:#2f8f5b; --bad:#c1503a;
+  --shadow:0 1px 2px rgba(24,34,53,.06),0 8px 30px rgba(24,34,53,.08);
+  --maxw:720px;
+  --disp:'Space Grotesk',system-ui,sans-serif;
+  --body:'Spectral',Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --fs:17px;
+}
+[data-theme="dark"]{
+  --paper:#0f141d; --card:#161d29; --ink:#e7ecf3; --ink-soft:#9aa6ba; --ink-faint:#6c7789;
+  --line:#28313f; --line-soft:#202836;
+  --set-a:#5b96d6; --set-b:#e8b968; --overlap:#6fae87;
+  --ai:#a98bec; --ai-soft:#1e1830; --ai-line:#3b2d5c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 34px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);
+  font-size:var(--fs);line-height:1.65;
+  background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);
+  background-size:26px 26px;background-position:-1px -1px;}
+a{color:var(--set-a);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:var(--set-b);color:#181008}
+
+/* ---------- layout ---------- */
+.app{display:grid;grid-template-columns:288px 1fr;min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--card);
+  border-right:1px solid var(--line);padding:22px 16px 40px;z-index:20}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 16px;margin-bottom:10px;
+  border-bottom:1px solid var(--line-soft)}
+.brand h1{font-family:var(--disp);font-size:15px;line-height:1.25;margin:0;font-weight:600;letter-spacing:-.01em}
+.brand span{display:block;font-size:11px;color:var(--ink-faint);font-family:var(--disp);font-weight:400}
+.logo{flex:0 0 auto}
+.search{width:100%;margin:6px 0 14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--paper);color:var(--ink);font-family:var(--disp);font-size:13px;outline:none}
+.search:focus{border-color:var(--set-a)}
+.navgroup{font-family:var(--disp);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-faint);margin:16px 8px 6px}
+.navlink{display:flex;gap:9px;align-items:baseline;padding:6px 9px;border-radius:8px;color:var(--ink-soft);
+  font-size:13.5px;font-family:var(--disp);cursor:pointer;line-height:1.3;transition:background .15s,color .15s}
+.navlink .n{color:var(--ink-faint);font-size:12px;min-width:16px}
+.navlink:hover{background:var(--paper);color:var(--ink)}
+.navlink.active{background:var(--set-a);color:#fff}
+.navlink.active .n{color:#dbe8f6}
+.navlink.hide{display:none}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:14px;
+  padding:11px 22px;background:color-mix(in srgb,var(--card) 88%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.crumb{font-family:var(--disp);font-size:12.5px;color:var(--ink-soft);flex:1;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb b{color:var(--ink);font-weight:600}
+.tb-btn{border:1px solid var(--line);background:var(--card);color:var(--ink-soft);
+  width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:15px;display:grid;place-items:center;
+  transition:all .15s}
+.tb-btn:hover{color:var(--ink);border-color:var(--ink-faint)}
+.ai-btn{border:1px solid var(--ai-line);background:var(--ai-soft);color:var(--ai);
+  font-family:var(--disp);font-weight:600;font-size:12.5px;padding:0 14px;height:34px;border-radius:9px;
+  cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all .15s;white-space:nowrap}
+.ai-btn:hover{background:var(--ai);color:#fff;border-color:var(--ai)}
+.progress{height:3px;background:var(--line-soft)}
+.progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--set-a),var(--set-b));
+  width:0;transition:width .35s}
+
+.reader{position:relative;padding:24px 66px 30px;display:flex;justify-content:center;align-items:center;min-height:calc(100vh - 58px)}
+.book{position:relative;max-width:calc(var(--maxw) + 96px);width:100%;height:min(80vh,880px);
+  background:var(--card);border:1px solid var(--line);border-radius:5px 12px 12px 5px;
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:inset 15px 0 26px -20px rgba(24,34,53,.5),
+    6px 0 0 -2px color-mix(in srgb,var(--card) 90%,#3a4658),
+    10px 0 0 -3px color-mix(in srgb,var(--card) 82%,#3a4658),
+    14px 0 0 -4px color-mix(in srgb,var(--card) 74%,#3a4658),
+    24px 20px 54px rgba(24,34,53,.20)}
+.leaf-scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:44px 56px 18px;
+  overscroll-behavior:contain}
+.leaf-scroll::-webkit-scrollbar{width:9px}
+.leaf-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;border:2px solid var(--card)}
+.leaf-scroll::-webkit-scrollbar-track{background:transparent}
+.leaf-foot{flex:0 0 34px;position:relative;border-top:1px solid var(--line-soft)}
+.leafnum{text-align:center;line-height:34px;font-family:var(--disp);font-size:11.5px;
+  letter-spacing:.18em;color:var(--ink-faint)}
+#stage{width:100%;perspective:2000px}
+.page{width:100%}
+.page.hidden{display:none}
+.page.turn-next{animation:leafNext .5s cubic-bezier(.22,.61,.36,1) both;transform-origin:left center}
+.page.turn-prev{animation:leafPrev .5s cubic-bezier(.22,.61,.36,1) both;transform-origin:right center}
+@keyframes leafNext{from{opacity:0;transform:rotateY(-24deg) translateX(28px)}to{opacity:1;transform:none}}
+@keyframes leafPrev{from{opacity:0;transform:rotateY(24deg) translateX(-28px)}to{opacity:1;transform:none}}
+.book.grabbing{cursor:grabbing;user-select:none}
+.turn{position:absolute;top:50%;transform:translateY(-50%);z-index:12;width:50px;height:50px;
+  border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);
+  font-size:23px;cursor:pointer;box-shadow:var(--shadow);display:grid;place-items:center;
+  transition:all .18s;font-family:var(--disp);line-height:1}
+.turn:hover:not([disabled]){color:var(--set-a);border-color:var(--set-a);transform:translateY(-50%) scale(1.07)}
+.turn.prev{left:14px}.turn.next{right:14px}
+.turn[disabled]{opacity:.25;cursor:default}
+.sndmenu{position:fixed;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  box-shadow:var(--shadow);padding:6px;min-width:170px;display:none}
+.sndmenu.on{display:block}
+.sndhead{font-family:var(--disp);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);padding:6px 10px 4px}
+.sndmenu button{display:flex;width:100%;align-items:center;gap:8px;background:none;border:none;
+  font-family:var(--disp);font-size:13px;color:var(--ink);padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left}
+.sndmenu button:hover{background:var(--paper)}
+.sndmenu button .dot{margin-left:auto;color:var(--set-a);visibility:hidden;font-size:10px}
+.sndmenu button.sel{color:var(--set-a);font-weight:600}
+.sndmenu button.sel .dot{visibility:visible}
+.corner{position:absolute;right:0;bottom:0;width:0;height:0;cursor:pointer;z-index:13;
+  border-style:solid;border-width:0 0 42px 42px;
+  border-color:transparent transparent color-mix(in srgb,var(--set-b) 32%,var(--card)) transparent;
+  border-bottom-right-radius:12px;filter:drop-shadow(-2px -2px 5px rgba(24,34,53,.18));
+  transition:border-width .18s}
+.corner:hover{border-width:0 0 58px 58px}
+.leafnum-legacy{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-family:var(--disp);
+  font-size:11.5px;letter-spacing:.18em;color:var(--ink-faint);pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto}}
+
+/* ---------- typography ---------- */
+.eyebrow{font-family:var(--disp);font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--set-b);font-weight:600;margin-bottom:10px}
+h2.title{font-family:var(--disp);font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 6px;
+  font-weight:700;letter-spacing:-.02em}
+.rule{height:2px;background:linear-gradient(90deg,var(--set-a) 0 60px,var(--line) 60px);margin:18px 0 26px}
+h3{font-family:var(--disp);font-size:20px;font-weight:600;margin:34px 0 8px;letter-spacing:-.01em}
+h4{font-family:var(--disp);font-size:15.5px;font-weight:600;margin:22px 0 4px;color:var(--set-a)}
+p{margin:0 0 14px}
+.lead{font-size:19px;color:var(--ink-soft);font-style:italic;margin-bottom:22px}
+.epigraph{border-left:3px solid var(--set-b);padding:2px 0 2px 16px;color:var(--ink-soft);
+  font-style:italic;margin:0 0 22px}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin:5px 0}
+.mono{white-space:pre-wrap;font-family:var(--mono);font-size:14px;background:var(--card);border:1px solid var(--line-soft);
+  border-radius:8px;padding:11px 14px;line-height:1.7;overflow-x:auto;margin:0 0 12px}
+.sym{font-family:var(--mono);font-weight:500}
+
+/* ---------- callout boxes ---------- */
+.box{border-radius:14px;padding:2px 18px 4px;margin:0 0 20px;border:1px solid var(--line);
+  background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+.box>.bh{font-family:var(--disp);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  font-weight:600;margin:16px 0 2px}
+.box.def{border-color:color-mix(in srgb,var(--set-a) 34%,var(--line))}
+.box.def .bh{color:var(--set-a)}
+.box.ex{border-color:color-mix(in srgb,var(--set-b) 40%,var(--line))}
+.box.ex .bh{color:#b9812a}
+.box.note{border-color:color-mix(in srgb,var(--ok) 34%,var(--line))}
+.box.note .bh{color:var(--ok)}
+.box.key{background:linear-gradient(120deg,color-mix(in srgb,var(--set-a) 8%,var(--card)),color-mix(in srgb,var(--set-b) 8%,var(--card)));
+  text-align:center}
+.box.key .f{font-family:var(--mono);font-size:19px;font-weight:500;padding:8px 0 14px;color:var(--ink)}
+.box p:last-child{margin-bottom:14px}
+
+/* ---------- tables ---------- */
+table{width:100%;border-collapse:collapse;margin:0 0 20px;font-size:14.5px;
+  background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+th{background:var(--set-a);color:#fff;font-family:var(--disp);font-weight:600;font-size:12.5px;
+  text-align:left;padding:10px 13px}
+td{padding:9px 13px;border-top:1px solid var(--line-soft);vertical-align:top}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--set-a) 4%,transparent)}
+td .sym{color:var(--ink)}
+
+/* ---------- venn ---------- */
+.venn-wrap{text-align:center;margin:8px 0 22px}
+.venn-wrap svg{max-width:340px;width:100%;height:auto}
+.venn-cap{font-size:13px;color:var(--ink-faint);font-style:italic;margin-top:2px}
+.venn svg text{font-family:var(--disp);font-weight:600;fill:var(--ink)}
+.venn .ushade{transition:opacity .4s}
+
+/* ---------- explorer (signature) ---------- */
+.explorer{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:20px;
+  box-shadow:var(--shadow);margin:8px 0 26px}
+.explorer .exgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+@media(max-width:640px){.explorer .exgrid{grid-template-columns:1fr}}
+.ops{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.op{font-family:var(--mono);font-size:14px;border:1px solid var(--line);background:var(--paper);
+  color:var(--ink);padding:7px 13px;border-radius:9px;cursor:pointer;transition:all .15s}
+.op:hover{border-color:var(--set-a)}
+.op.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.exinfo .exname{font-family:var(--disp);font-weight:600;font-size:17px;margin-bottom:2px}
+.exinfo .exdef{font-family:var(--mono);font-size:13px;color:var(--ink-soft);margin-bottom:10px}
+.exinfo .exres{font-family:var(--mono);font-size:13.5px;background:var(--paper);border-radius:8px;
+  padding:8px 11px;border:1px solid var(--line-soft)}
+.exinfo .exres b{color:var(--overlap)}
+
+/* ---------- AI inline ---------- */
+.ai-inline{border:1px solid var(--ai-line);background:var(--ai-soft);border-radius:14px;
+  padding:14px 16px;margin:6px 0 20px}
+.ai-inline .aih{font-family:var(--disp);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ai);font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.ai-inline .aibody{font-size:15.5px;line-height:1.6}
+.ai-actions{display:flex;gap:9px;flex-wrap:wrap;margin:2px 0 24px}
+.mini{font-family:var(--disp);font-size:12.5px;font-weight:500;padding:7px 13px;border-radius:9px;
+  cursor:pointer;border:1px solid var(--ai-line);background:transparent;color:var(--ai);
+  display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+.mini:hover{background:var(--ai);color:#fff;border-color:var(--ai)}
+.mini.g{border-color:var(--line);color:var(--ink-soft)}
+.mini.g:hover{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.spin{width:13px;height:13px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;
+  display:inline-block;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---------- quiz ---------- */
+.quiz{margin:6px 0 22px}
+.qcard{border:1px solid var(--line);background:var(--card);border-radius:13px;padding:15px 17px;margin-bottom:12px;box-shadow:var(--shadow)}
+.qq{font-weight:600;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper);
+  color:var(--ink);border-radius:9px;padding:9px 13px;margin:6px 0;cursor:pointer;font-family:var(--body);
+  font-size:15px;transition:all .12s}
+.opt:hover{border-color:var(--set-a)}
+.opt.correct{background:color-mix(in srgb,var(--ok) 16%,var(--card));border-color:var(--ok)}
+.opt.wrong{background:color-mix(in srgb,var(--bad) 14%,var(--card));border-color:var(--bad)}
+.qexp{font-size:14px;color:var(--ink-soft);margin-top:8px;padding-top:8px;border-top:1px solid var(--line-soft)}
+
+/* ---------- footer nav ---------- */
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:44px;padding-top:22px;border-top:1px solid var(--line)}
+.pgbtn{font-family:var(--disp);font-size:13.5px;border:1px solid var(--line);background:var(--card);
+  color:var(--ink);border-radius:11px;padding:11px 16px;cursor:pointer;max-width:47%;text-align:left;transition:all .15s}
+.pgbtn:hover{border-color:var(--set-a)}
+.pgbtn span{display:block;font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.1em}
+.pgbtn.next{text-align:right;margin-left:auto}
+.pgbtn[disabled]{opacity:.35;cursor:default}
+
+/* ---------- cover ---------- */
+.cover{text-align:center;padding:20px 0 10px}
+.cover .kicker{font-family:var(--disp);letter-spacing:.2em;text-transform:uppercase;font-size:12px;color:var(--set-b);font-weight:600}
+.cover h2{font-family:var(--disp);font-size:clamp(34px,6vw,58px);line-height:1.02;font-weight:700;margin:12px 0 6px;letter-spacing:-.03em}
+.cover .sub{font-style:italic;color:var(--ink-soft);font-size:19px;margin-bottom:18px}
+.byline{display:inline-flex;flex-direction:column;gap:2px;margin:14px auto 0;padding:14px 22px;
+  border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow);font-family:var(--disp);font-size:13.5px}
+.byline b{font-size:15px}
+.byline small{color:var(--ink-faint)}
+
+/* ---------- book covers (refined) ---------- */
+.coverpage{position:relative;overflow:hidden;display:flex;color:#f4f1ea;
+  min-height:calc(min(80vh,880px) - 128px);border-radius:14px;padding:26px;
+  background:
+    radial-gradient(75% 55% at 50% 14%,rgba(255,255,255,.10),transparent 62%),
+    radial-gradient(circle at 1px 1px,rgba(255,255,255,.05) 1px,transparent 0) 0 0/22px 22px,
+    linear-gradient(150deg,#1f335b 0%,#3a3172 46%,#5f3a72 76%,#7d4457 100%)}
+.backcover{background:
+    radial-gradient(75% 55% at 50% 86%,rgba(255,255,255,.10),transparent 62%),
+    radial-gradient(circle at 1px 1px,rgba(255,255,255,.05) 1px,transparent 0) 0 0/22px 22px,
+    linear-gradient(330deg,#1f335b 0%,#3a3172 46%,#5f3a72 76%,#7d4457 100%)}
+[data-theme="dark"] .coverpage{background:
+    radial-gradient(75% 55% at 50% 14%,rgba(255,255,255,.07),transparent 62%),
+    radial-gradient(circle at 1px 1px,rgba(255,255,255,.04) 1px,transparent 0) 0 0/22px 22px,
+    linear-gradient(150deg,#16243f 0%,#2a2452 46%,#432a52 76%,#5c313f 100%)}
+[data-theme="dark"] .backcover{background:
+    radial-gradient(75% 55% at 50% 86%,rgba(255,255,255,.07),transparent 62%),
+    radial-gradient(circle at 1px 1px,rgba(255,255,255,.04) 1px,transparent 0) 0 0/22px 22px,
+    linear-gradient(330deg,#16243f 0%,#2a2452 46%,#432a52 76%,#5c313f 100%)}
+.cov-frame{position:absolute;inset:13px;border:1px solid rgba(230,181,102,.5);border-radius:9px;pointer-events:none}
+.cov-frame::before{content:"";position:absolute;inset:4px;border:1px solid rgba(255,255,255,.14);border-radius:6px}
+.cov-inner{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:space-between;
+  text-align:center;padding:16px 12px}
+.cov-tag{display:inline-block;font-family:var(--disp);letter-spacing:.24em;text-transform:uppercase;
+  font-size:10.5px;color:#f4f1ea;padding:6px 15px;border:1px solid rgba(255,255,255,.32);border-radius:20px}
+.cov-mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.cov-title{font-family:var(--disp);font-weight:700;font-size:clamp(29px,4.8vw,44px);line-height:1.08;
+  letter-spacing:-.02em;margin:0 0 2px;color:#fff;text-shadow:0 2px 26px rgba(0,0,0,.28);animation:riseIn .8s ease both}
+.cov-div{display:flex;align-items:center;justify-content:center;gap:11px;color:rgba(230,181,102,.95);
+  font-size:10px;margin:10px 0 8px;animation:riseIn .8s .06s ease both}
+.cov-div span{height:1px;width:44px;background:linear-gradient(90deg,transparent,rgba(230,181,102,.7))}
+.cov-div span:last-child{background:linear-gradient(270deg,transparent,rgba(230,181,102,.7))}
+.cov-sub{font-style:italic;color:rgba(244,241,234,.9);font-size:17px;margin-bottom:4px;animation:riseIn .8s .12s ease both}
+.cov-badge{width:150px;height:150px;border-radius:50%;margin:16px auto 4px;display:grid;place-items:center;
+  border:1.5px solid rgba(230,181,102,.55);box-shadow:0 0 0 6px rgba(255,255,255,.05),inset 0 0 30px rgba(0,0,0,.12);
+  animation:riseIn .8s .18s ease both}
+.cov-badge svg{width:66%;height:auto;animation:bob 6s ease-in-out infinite}
+.bc-badge{width:104px;height:104px;box-shadow:0 0 0 5px rgba(255,255,255,.05)}
+.cov-bottom{animation:riseIn .8s .24s ease both}
+.cov-lbl{font-family:var(--disp);font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:rgba(230,181,102,.9)}
+.cov-name{font-family:var(--disp);font-weight:700;font-size:23px;letter-spacing:-.01em;margin-top:3px;color:#fff}
+.cov-meta{font-size:12.5px;color:rgba(244,241,234,.85);font-family:var(--disp);margin-top:3px}
+.cov-thin{height:1px;width:96px;background:rgba(230,181,102,.5);margin:11px auto}
+.cov-meta2{font-size:12.5px;color:rgba(244,241,234,.82);font-family:var(--disp);margin-top:2px}
+.cov-ed{margin-top:11px;font-size:10px;color:rgba(244,241,234,.62);font-family:var(--disp);letter-spacing:.2em;text-transform:uppercase}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+/* back cover extras */
+.bc-mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3px;animation:riseIn .8s .1s ease both}
+.bc-quote{font-family:var(--body);font-style:italic;font-size:15.5px;color:#fff;margin:8px auto 4px;max-width:410px}
+.bc-quote span{display:block;font-style:normal;font-family:var(--disp);font-size:11.5px;color:rgba(230,181,102,.9);margin-top:5px}
+.bc-desc{font-size:14px;color:rgba(244,241,234,.9);max-width:450px;margin:0 auto 12px;text-align:center;line-height:1.6}
+.bc-list{list-style:none;padding:0;margin:0 auto;max-width:340px;text-align:left;display:inline-block}
+.bc-list li{position:relative;padding-left:20px;margin:5px 0;font-size:13px;color:#f4f1ea}
+.bc-list li::before{content:"◆";position:absolute;left:0;color:rgba(230,181,102,.9);font-size:9px;top:3px}
+
+/* ---------- title page (paper) ---------- */
+.titlepage{display:flex;flex-direction:column;justify-content:space-between;text-align:center;
+  min-height:calc(min(80vh,880px) - 128px);padding:20px 10px}
+.tp-kicker{font-family:var(--disp);letter-spacing:.26em;text-transform:uppercase;font-size:11.5px;color:var(--set-a);font-weight:600}
+.tp-mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.tp-title{font-family:var(--disp);font-weight:700;font-size:clamp(28px,4.6vw,42px);letter-spacing:-.02em;margin:0 0 4px}
+.tp-sub{font-style:italic;color:var(--ink-soft);font-size:17px;margin-bottom:6px}
+.tp-emblem{margin:6px auto}.tp-emblem svg{width:min(240px,60%);height:auto;animation:bob 6s ease-in-out infinite}
+.tp-by{padding-top:12px}
+.tp-word{font-family:var(--disp);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint)}
+.tp-author{font-family:var(--disp);font-weight:700;font-size:26px;letter-spacing:-.01em;color:var(--set-a);margin-top:2px}
+.tp-meta{font-family:var(--disp);font-size:13.5px;color:var(--ink-soft);margin-top:3px}
+.tp-lbl{color:var(--ink-faint);font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-right:5px}
+.tp-line{height:1px;width:120px;background:var(--line);margin:12px auto}
+.tp-ed{margin-top:12px;font-family:var(--disp);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+
+/* ---------- flashcards ---------- */
+.cardstage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;gap:12px}
+.flashcard{width:100%;max-width:320px;height:216px;perspective:1200px;cursor:pointer}
+.fc-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.flashcard.flipped .fc-inner{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;text-align:center;box-shadow:var(--shadow);border:1px solid var(--line)}
+.fc-front{background:linear-gradient(140deg,color-mix(in srgb,var(--set-a) 16%,var(--card)),var(--card))}
+.fc-back{background:linear-gradient(140deg,color-mix(in srgb,var(--set-b) 18%,var(--card)),var(--card));transform:rotateY(180deg)}
+.fc-tag{font-family:var(--disp);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:12px}
+.fc-term{font-family:var(--disp);font-weight:700;font-size:22px;color:var(--ink);line-height:1.2}
+.fc-def{font-size:16px;line-height:1.5;color:var(--ink)}
+.fc-hint{font-size:12px;color:var(--ink-faint)}
+.cardctl{display:flex;align-items:center;justify-content:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line)}
+.cardctl .tb-btn{width:42px;height:42px;font-size:20px}
+
+/* ---------- quiz extras / key points / solutions ---------- */
+.quizhead,.quizscore{font-family:var(--disp);font-weight:600;font-size:13px;color:var(--ai);margin:2px 0 8px}
+.quizscore{margin-top:10px;text-align:center;font-size:15px;color:var(--set-a);
+  background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px}
+.kplist{margin:8px 0 0;padding-left:20px}
+.kplist li{margin:5px 0;font-size:14.5px}
+.solbody{white-space:pre-line;font-family:var(--mono);font-size:13.5px;line-height:1.7;color:var(--ink)}
+
+/* ---------- contents / index ---------- */
+.toc a,.index a{display:block}
+.toc-item{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line-soft);cursor:pointer}
+.toc-item:hover .tt{color:var(--set-a)}
+.tt{font-family:var(--disp);font-weight:500}
+.tn{font-family:var(--mono);font-size:12px;color:var(--set-b)}
+.idxgroup{margin:14px 0 6px;font-family:var(--disp);font-weight:700;color:var(--set-b)}
+.idx-item{cursor:pointer;padding:3px 0}
+.idx-item:hover{color:var(--set-a)}
+.figlist .toc-item .tt{font-weight:400}
+
+/* ---------- tutor drawer ---------- */
+.scrim{position:fixed;inset:0;background:rgba(10,15,24,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:min(430px,92vw);background:var(--card);
+  border-left:1px solid var(--line);transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);
+  z-index:45;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.18)}
+.drawer.on{transform:none}
+.dhead{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dhead .dt{font-family:var(--disp);font-weight:600;flex:1}
+.dhead .dt small{display:block;font-weight:400;color:var(--ink-faint);font-size:11.5px}
+.chatlog{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:10px 13px;border-radius:13px;font-size:15px;line-height:1.55;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--set-a);color:#fff;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--paper);border:1px solid var(--line-soft);border-bottom-left-radius:4px}
+.msg.sys{align-self:center;font-size:12.5px;color:var(--ink-faint);font-style:italic;text-align:center;background:none}
+.suggest{display:flex;gap:7px;flex-wrap:wrap;padding:0 18px 8px}
+.chip{font-family:var(--disp);font-size:12px;border:1px solid var(--line);background:var(--paper);
+  border-radius:20px;padding:6px 12px;cursor:pointer;color:var(--ink-soft)}
+.chip:hover{border-color:var(--ai);color:var(--ai)}
+.dinput{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.dinput textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:11px;padding:10px 12px;
+  font-family:var(--body);font-size:15px;background:var(--paper);color:var(--ink);outline:none;max-height:120px}
+.dinput textarea:focus{border-color:var(--ai)}
+.send{border:none;background:var(--ai);color:#fff;border-radius:11px;width:44px;cursor:pointer;font-size:17px}
+.send:disabled{opacity:.5;cursor:default}
+
+/* ---------- misc ---------- */
+.hint{font-size:14px;color:var(--ink-soft)}
+.cite{font-size:.66em;vertical-align:super;line-height:0;color:var(--set-a);cursor:pointer;
+  font-weight:600;font-family:var(--disp);margin-left:1px;text-decoration:none}
+.cite:hover{text-decoration:underline}
+.refs li.refhi{background:color-mix(in srgb,var(--set-b) 22%,transparent);border-radius:6px;
+  box-shadow:0 0 0 6px color-mix(in srgb,var(--set-b) 22%,transparent);transition:background .3s,box-shadow .3s}
+.tag{font-family:var(--mono);font-size:11px;background:var(--paper);border:1px solid var(--line);
+  border-radius:6px;padding:1px 6px;color:var(--ink-soft)}
+.menu-toggle{display:none}
+@media(max-width:860px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:0;width:280px;transform:translateX(-100%);transition:transform .28s;z-index:52}
+  .sidebar.on{transform:none}
+  .menu-toggle{display:grid}
+  .reader{padding:10px 10px 74px;min-height:0;align-items:flex-start}
+  .turn{display:grid;position:fixed;top:auto;bottom:14px;transform:none;width:50px;height:50px;
+    z-index:40;opacity:.97;box-shadow:0 6px 20px rgba(24,34,53,.28)}
+  .turn:hover:not([disabled]){transform:none}
+  .turn.prev{left:16px}
+  .turn.next{right:16px}
+  .corner{display:none}
+  .book{height:calc(100vh - 150px);height:calc(100dvh - 150px);border-radius:4px;
+    box-shadow:5px 0 0 -2px color-mix(in srgb,var(--card) 86%,#3a4658),9px 0 0 -3px color-mix(in srgb,var(--card) 78%,#3a4658),0 12px 32px rgba(24,34,53,.18)}
+  .leaf-scroll{padding:26px 18px 14px}
+}
+.refs li{margin:10px 0;font-size:14.5px;padding-left:4px}
+.credit{margin-top:40px;padding-top:16px;border-top:1px solid var(--line-soft);font-size:12.5px;color:var(--ink-faint)}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="logo">
+        <svg width="34" height="26" viewBox="0 0 34 26" fill="none">
+          <circle cx="13" cy="13" r="11" fill="#2f6fb0" fill-opacity=".45"/>
+          <circle cx="21" cy="13" r="11" fill="#e0a23b" fill-opacity=".45"/>
+          <circle cx="13" cy="13" r="11" stroke="#182235" stroke-width="1.3"/>
+          <circle cx="21" cy="13" r="11" stroke="#182235" stroke-width="1.3"/>
+        </svg>
+      </span>
+      <div><h1>Introductory Notes on Sets<span>Interactive Digital Book</span></h1></div>
+    </div>
+    <input class="search" id="search" placeholder="Search chapters…" autocomplete="off"/>
+    <nav id="nav"></nav>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <div class="topbar">
+      <button class="tb-btn menu-toggle" id="menuBtn" aria-label="Menu">☰</button>
+      <div class="crumb" id="crumb"></div>
+      <button class="ai-btn" id="cardsBtn">◆ Flashcards</button>
+      <button class="tb-btn" id="soundBtn" title="Page-turn sound">🔇</button>
+      <button class="tb-btn" id="fontBtn" title="Text size" aria-label="Text size">A</button>
+      <button class="tb-btn" id="themeBtn" title="Theme" aria-label="Toggle theme">◐</button>
+    </div>
+    <div class="progress"><i id="progbar"></i></div>
+    <div class="reader">
+      <button class="turn prev" id="turnPrev" aria-label="Previous page">‹</button>
+      <div class="book" id="book">
+        <div class="leaf-scroll" id="leafScroll"><div id="stage"></div></div>
+        <div class="leaf-foot"><div class="leafnum" id="leafnum"></div></div>
+        <div class="corner" id="corner" title="Next page"></div>
+      </div>
+      <button class="turn next" id="turnNext" aria-label="Next page">›</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TUTOR DRAWER ============ -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Flashcards">
+  <div class="dhead">
+    <svg width="26" height="20" viewBox="0 0 34 26"><circle cx="13" cy="13" r="11" fill="#7a54c9" fill-opacity=".4"/><circle cx="21" cy="13" r="11" fill="#e0a23b" fill-opacity=".3"/><circle cx="13" cy="13" r="11" stroke="#7a54c9" stroke-width="1.3" fill="none"/><circle cx="21" cy="13" r="11" stroke="#7a54c9" stroke-width="1.3" fill="none"/></svg>
+    <div class="dt">Flashcards<small id="cardCount"></small></div>
+    <button class="tb-btn" id="closeDrawer" aria-label="Close">✕</button>
+  </div>
+  <div class="cardstage">
+    <div class="flashcard" id="flashcard">
+      <div class="fc-inner">
+        <div class="fc-face fc-front" id="fcFront"></div>
+        <div class="fc-face fc-back" id="fcBack"></div>
+      </div>
+    </div>
+    <p class="fc-hint">Tap the card to flip it</p>
+  </div>
+  <div class="cardctl">
+    <button class="tb-btn" id="cardPrev" aria-label="Previous card">‹</button>
+    <button class="mini g" id="cardShuffle">⟲ Shuffle</button>
+    <button class="tb-btn" id="cardNext" aria-label="Next card">›</button>
+  </div>
+</aside>
+
+<script>
+/* =========================================================
+   VENN SVG ENGINE  (drives explorer + every figure)
+   ========================================================= */
+let VID=0;
+function threeVenn(){
+  return `<span class="venn"><svg viewBox="0 0 320 210" role="img">
+    <rect x="8" y="10" width="304" height="190" rx="6" fill="none" stroke="var(--ink-faint)" stroke-width="1.2"/>
+    <text x="16" y="26" font-size="12" fill="var(--ink-faint)">U</text>
+    <circle cx="126" cy="92" r="58" fill="var(--set-a)" fill-opacity="0.32"/>
+    <circle cx="194" cy="92" r="58" fill="var(--set-b)" fill-opacity="0.32"/>
+    <circle cx="160" cy="148" r="58" fill="var(--overlap)" fill-opacity="0.30"/>
+    <circle cx="126" cy="92" r="58" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+    <circle cx="194" cy="92" r="58" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+    <circle cx="160" cy="148" r="58" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+    <text x="92" y="66" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">A</text>
+    <text x="228" y="66" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">B</text>
+    <text x="160" y="196" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">C</text>
+  </svg></span>`;
+}
+function venn(mode){
+  if(mode==='three') return threeVenn();
+  const id=++VID;
+  const A={cx:126,cy:100,r:64}, B={cx:194,cy:100,r:64};
+  const RX=8,RY=10,RW=304,RH=180;
+  let geoA=A, geoB=B, labels={a:[90,105],b:[230,105]};
+  let shade='';
+  const oa='0.5', darker='0.72';
+
+  if(mode==='subset'){
+    geoA={cx:160,cy:100,r:76}; geoB={cx:172,cy:100,r:36};
+    shade=`<circle cx="${geoB.cx}" cy="${geoB.cy}" r="${geoB.r}" fill="var(--set-a)" fill-opacity="0.5"/>`;
+    labels={a:[108,60],b:[172,105]};
+  } else if(mode==='disjoint'){
+    geoA={cx:88,cy:100,r:52}; geoB={cx:232,cy:100,r:52};
+    shade=`<circle cx="88" cy="100" r="52" fill="var(--set-a)" fill-opacity="0.28"/>
+           <circle cx="232" cy="100" r="52" fill="var(--set-b)" fill-opacity="0.28"/>`;
+    labels={a:[88,105],b:[232,105]};
+  } else if(mode==='union'){
+    shade=`<circle cx="${A.cx}" cy="${A.cy}" r="${A.r}" fill="var(--set-a)" fill-opacity="${oa}"/>
+           <circle cx="${B.cx}" cy="${B.cy}" r="${B.r}" fill="var(--set-b)" fill-opacity="${oa}"/>`;
+  } else if(mode==='intersection'){
+    shade=`<g clip-path="url(#ca${id})"><circle cx="${B.cx}" cy="${B.cy}" r="${B.r}" fill="var(--overlap)" fill-opacity="${darker}"/></g>`;
+  } else if(mode==='diffA'){
+    shade=`<g mask="url(#mnb${id})"><circle cx="${A.cx}" cy="${A.cy}" r="${A.r}" fill="var(--set-a)" fill-opacity="0.55"/></g>`;
+  } else if(mode==='diffB'){
+    shade=`<g mask="url(#mna${id})"><circle cx="${B.cx}" cy="${B.cy}" r="${B.r}" fill="var(--set-b)" fill-opacity="0.55"/></g>`;
+  } else if(mode==='complement'){
+    shade=`<g mask="url(#mna${id})"><rect x="${RX}" y="${RY}" width="${RW}" height="${RH}" fill="var(--set-b)" fill-opacity="0.4"/></g>`;
+  } else if(mode==='symdiff'){
+    shade=`<g mask="url(#mnb${id})"><circle cx="${A.cx}" cy="${A.cy}" r="${A.r}" fill="var(--set-a)" fill-opacity="0.5"/></g>
+           <g mask="url(#mna${id})"><circle cx="${B.cx}" cy="${B.cy}" r="${B.r}" fill="var(--set-b)" fill-opacity="0.5"/></g>`;
+  }
+  const defs=`<defs>
+     <clipPath id="ca${id}"><circle cx="${A.cx}" cy="${A.cy}" r="${A.r}"/></clipPath>
+     <mask id="mna${id}"><rect x="0" y="0" width="320" height="200" fill="#fff"/><circle cx="${A.cx}" cy="${A.cy}" r="${A.r}" fill="#000"/></mask>
+     <mask id="mnb${id}"><rect x="0" y="0" width="320" height="200" fill="#fff"/><circle cx="${B.cx}" cy="${B.cy}" r="${B.r}" fill="#000"/></mask>
+  </defs>`;
+  const outline=`
+     <rect x="${RX}" y="${RY}" width="${RW}" height="${RH}" rx="6" fill="none" stroke="var(--ink-faint)" stroke-width="1.2"/>
+     <text x="16" y="26" font-size="12" fill="var(--ink-faint)">U</text>
+     <circle cx="${geoA.cx}" cy="${geoA.cy}" r="${geoA.r}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+     <circle cx="${geoB.cx}" cy="${geoB.cy}" r="${geoB.r}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+     <text x="${labels.a[0]}" y="${labels.a[1]}" font-size="15" text-anchor="middle">A</text>
+     <text x="${labels.b[0]}" y="${labels.b[1]}" font-size="15" text-anchor="middle">B</text>`;
+  return `<span class="venn"><svg viewBox="0 0 320 200" role="img">${defs}<g class="ushade">${shade}</g>${outline}</svg></span>`;
+}
+function figure(mode,cap){return `<div class="venn-wrap">${venn(mode)}<div class="venn-cap">${cap}</div></div>`;}
+function emblem(v){
+  const white = v==='white';
+  const fillA = white?'#ffffff':'var(--set-a)';
+  const fillB = white?'#ffffff':'var(--set-b)';
+  const line  = white?'#ffffff':'var(--ink)';
+  const op    = white?'0.22':'0.4';
+  return `<svg viewBox="0 0 268 176" role="img" aria-label="Set emblem">
+  <circle cx="106" cy="88" r="66" fill="${fillA}" fill-opacity="${op}"/>
+  <circle cx="162" cy="88" r="66" fill="${fillB}" fill-opacity="${op}"/>
+  <circle cx="106" cy="88" r="66" fill="none" stroke="${line}" stroke-opacity="0.9" stroke-width="1.8"/>
+  <circle cx="162" cy="88" r="66" fill="none" stroke="${line}" stroke-opacity="0.9" stroke-width="1.8"/>
+  <text x="70" y="94" font-weight="700" font-size="19" fill="${line}" text-anchor="middle">A</text>
+  <text x="198" y="94" font-weight="700" font-size="19" fill="${line}" text-anchor="middle">B</text>
+  <text x="134" y="93" font-weight="600" font-size="12.5" fill="${line}" text-anchor="middle">A∩B</text>
+</svg>`;}
+
+/* =========================================================
+   BOOK CONTENT
+   ========================================================= */
+const OPS={
+  union:{name:'Union  ·  A ∪ B',def:'{ x : x ∈ A or x ∈ B }',res:'A ∪ B = {1, 2, 3, 4, 5, 6}'},
+  intersection:{name:'Intersection  ·  A ∩ B',def:'{ x : x ∈ A and x ∈ B }',res:'A ∩ B = <b>{3, 4}</b>'},
+  diffA:{name:'Difference  ·  A − B',def:'{ x : x ∈ A and x ∉ B }',res:'A − B = {1, 2}'},
+  complement:{name:'Complement  ·  A′',def:'{ x : x ∈ U and x ∉ A }',res:"A′ = U − A"},
+  symdiff:{name:'Symmetric difference  ·  A △ B',def:'(A − B) ∪ (B − A)',res:'A △ B = {1, 2, 5, 6}'}
+};
+
+const PAGES=[
+/* ---------- FRONT MATTER ---------- */
+{id:'cover',group:'Front Matter',nav:'Cover',render:()=>`
+  <div class="page coverpage">
+    <div class="cov-frame"></div>
+    <div class="cov-inner">
+      <div class="cov-top">
+        <div class="cov-tag">Digital Book · Mathematics</div>
+      </div>
+      <div class="cov-mid">
+        <h2 class="cov-title">Introductory Notes<br>on Sets</h2>
+        <div class="cov-div"><span></span>◆<span></span></div>
+        <div class="cov-sub">A Complete, Interactive Guide to Set Theory</div>
+        <div class="cov-badge">${emblem('white')}</div>
+      </div>
+      <div class="cov-bottom">
+        <div class="cov-lbl">Author</div>
+        <div class="cov-name">Akash Singh</div>
+        <div class="cov-meta">Roll No. 26225002 · MCA · Section 1MCA</div>
+        <div class="cov-thin"></div>
+        <div class="cov-meta2">Faculty Guide — Dr. Abhinav Singhal</div>
+        <div class="cov-ed">First Edition · 2026</div>
+      </div>
+    </div>
+  </div>`},
+
+{id:'title',group:'Front Matter',nav:'Title Page',render:()=>`
+  <div class="page titlepage">
+    <div class="tp-top">
+      <div class="tp-kicker">Digital Book · Mathematics</div>
+      <div class="cov-rule" style="background:var(--set-b)"></div>
+    </div>
+    <div class="tp-mid">
+      <h2 class="tp-title">Introductory Notes on Sets</h2>
+      <div class="tp-sub">A Complete, Interactive Guide to Set Theory</div>
+      <div class="cov-emblem tp-emblem">${emblem('color')}</div>
+    </div>
+    <div class="tp-by">
+      <div class="tp-word">written by</div>
+      <div class="tp-author">Akash Singh</div>
+      <div class="tp-meta">Roll No. 26225002 · MCA · Section 1MCA</div>
+      <div class="tp-line"></div>
+      <div class="tp-meta"><span class="tp-lbl">Faculty Guide</span> Dr. Abhinav Singhal</div>
+      <div class="tp-ed">First Edition · 2026</div>
+    </div>
+  </div>`},
+
+{id:'foreword',group:'Front Matter',nav:'Foreword',render:()=>`
+  <div class="page">
+    <div class="eyebrow">Front Matter</div><h2 class="title">Foreword</h2><div class="rule"></div>
+    <p>Mathematics begins not with numbers but with the idea of a collection. Before we can count, compare or calculate, we must first be able to say clearly <em>which objects we are talking about</em>. The theory of sets, founded by Georg Cantor in the nineteenth century, gives us exactly this language, and it has become the common foundation on which the whole of modern mathematics rests.</p>
+    <p>This book presents that foundation gently and completely. It opens with the plain idea of a set and travels, step by step, through representation, types of sets, subsets, Venn diagrams, the operations that combine sets, the laws they obey, and finally the counting problems that make the subject so useful in everyday reasoning.</p>
+    <p>It is hoped that readers will find here not only a reliable set of notes for examination, but also a first glimpse of the elegance that makes mathematics worth studying.</p>
+    <p style="font-style:italic;color:var(--ink-soft)">— The Author</p>
+  </div>`},
+
+{id:'preface',group:'Front Matter',nav:'Preface',render:()=>`
+  <div class="page">
+    <div class="eyebrow">Front Matter</div><h2 class="title">Preface</h2><div class="rule"></div>
+    <p>This book is a self-contained introduction to Set Theory at the level of the NCERT Class XI Mathematics syllabus. It was prepared as an individual digital-book assignment for the Master of Computer Applications programme, and its design follows the structure of a printed textbook — foreword, preface, contents, illustrated chapters, an appendix, references and an index — so the reader experiences the topic as a finished whole.</p>
+    <p>The body is organised into thirteen short chapters. Each isolates one idea, states it as a formal definition, illustrates it with a worked example and, wherever a picture helps, an interactive Venn diagram. Blue panels carry definitions, amber panels carry examples, and green panels flag common mistakes.</p>
+    <p>What a printed book cannot do, this one can: an interactive <span class="tag">Venn explorer</span>, built-in <span class="tag">quizzes</span>, <span class="tag">key points</span> and <span class="tag">flashcards</span> let you test yourself as you read — use them to check your thinking, not to skip it.</p>
+    <h3 style="margin-top:26px">Acknowledgements</h3>
+    <p>I am grateful to my Faculty Guide, Dr. Abhinav Singhal, for framing this assignment in a way that encouraged genuine engagement with both the mathematics and the craft of making a book. I thank my teachers for their guidance and my classmates for their feedback on early drafts. The mathematical content follows the NCERT treatment of sets, and I acknowledge the authors of the standard texts in the References, whose clear exposition shaped my own understanding.</p>
+    <p style="font-family:var(--disp);font-weight:600;margin-top:22px">Akash Singh</p>
+    <p class="hint" style="margin-top:-10px">Roll No. 26225002 · MCA · Section 1MCA</p>
+  </div>`},
+
+{id:'contents',group:'Front Matter',nav:'Contents',render:()=>`
+  <div class="page">
+    <div class="eyebrow">Front Matter</div><h2 class="title">Contents</h2><div class="rule"></div>
+    <div class="toc" id="tocList"></div>
+    <div class="box note" style="margin-top:22px"><div class="bh">Reading guide</div>
+      <p>Blue boxes give precise definitions, amber boxes show worked examples, and green boxes flag common mistakes. Use the violet buttons on each chapter for key points, a quick quiz, or flashcards. Work through the Practice Exercise before the summary.</p></div>
+  </div>`},
+
+
+
+/* ---------- CHAPTERS ---------- */
+{id:'ch1',group:'Chapters',nav:'Introduction to Sets',ch:1,ai:true,render:()=>`
+  <div class="page" data-ai="Chapter 1 — Introduction to Sets: a set is a well-defined collection of distinct objects; well-defined and distinct; notation with capital letters and braces; order and repetition do not matter.">
+    <div class="eyebrow">Chapter 1 · The Language of Mathematics</div>
+    <h2 class="title">Introduction to Sets</h2><div class="rule"></div>
+    <div class="epigraph">“A set is a Many that allows itself to be thought of as a One.” — Georg Cantor</div>
+    <p>The concept of a <strong>set</strong> is one of the most fundamental ideas in all of mathematics. Almost every branch of the subject — algebra, geometry, probability and calculus — is built on the language of sets, developed by <strong>Georg Cantor</strong> (1845–1918).<sup class="cite" onclick="goRef(4)" title="Reference [4]">[4]</sup></p>
+    ${aiActions('ch1')}
+    <div class="box def"><div class="bh">Definition · Set</div>
+      <p>A <strong>set</strong> is a well-defined collection of distinct objects. <em>Well-defined</em> means that, given any object, we can decide without ambiguity whether it belongs. The objects are the set's <strong>elements</strong> or <strong>members</strong>.<sup class="cite" onclick="goRef(1)" title="Reference [1]">[1]</sup></p></div>
+    <h4>The two key words</h4>
+    <ul>
+      <li><strong>Well-defined:</strong> the membership rule must be clear. “Tall students” is <em>not</em> a set; “students taller than 170 cm” is.</li>
+      <li><strong>Distinct:</strong> an element is in a set or not — never counted twice. The letters of “SCHOOL” form {S, C, H, O, L}.</li>
+    </ul>
+    <h3>Notation</h3>
+    <p>A set is named with a <strong>capital letter</strong> and its elements written between <span class="sym">{ }</span>, separated by commas.</p>
+    <div class="box ex"><div class="bh">Example · Familiar sets</div>
+      <div class="mono">A = {2, 4, 6, 8, 10}   — first five even natural numbers
+B = {a, e, i, o, u}   — vowels of the alphabet
+C = {red, green, blue} — primary colours of light</div></div>
+    <div class="box note"><div class="bh">Note</div>
+      <p>Order does not matter and repetition is ignored: {1, 2, 3}, {3, 1, 2} and {1, 2, 2, 3} all denote the same set.</p></div>
+    <h3>Why sets matter</h3>
+    <p>Every mathematical object you meet later — a number system, the solutions of an equation, a geometric shape — is ultimately a <em>set</em> of things. Learning to speak about collections precisely is the first step into higher mathematics.</p>
+    <div class="box ex"><div class="bh">Example · Sets around you</div><div class="mono">The days of the week
+The students enrolled in 1MCA
+The vowels in your name
+The prime numbers below 20</div></div>
+  </div>`},
+
+{id:'ch2',group:'Chapters',nav:'Representation of a Set',ch:2,ai:true,render:()=>`
+  <div class="page" data-ai="Chapter 2 — Representation: roster/tabular form lists elements in braces; set-builder form { x : P(x) } states a common property; converting between the two.">
+    <div class="eyebrow">Chapter 2 · Two Ways to Write a Set</div>
+    <h2 class="title">Representation of a Set</h2><div class="rule"></div>
+    <p>A set may be described in two standard ways. Both describe the same set — we choose whichever is convenient.</p>
+    ${aiActions('ch2')}
+    <h4>Roster (Tabular) form</h4>
+    <div class="box def"><div class="bh">Definition · Roster form</div>
+      <p>All elements are listed explicitly inside braces. For a set with an obvious pattern, an ellipsis (…) shows the pattern continues.<sup class="cite" onclick="goRef(1)" title="Reference [1]">[1]</sup></p></div>
+    <div class="mono">Natural numbers &lt; 6 :  {1, 2, 3, 4, 5}
+All even naturals :   {2, 4, 6, 8, …}
+Integers −3 to 3 :    {−3, −2, −1, 0, 1, 2, 3}</div>
+    <h4>Set-builder (Rule) form</h4>
+    <div class="box def"><div class="bh">Definition · Set-builder form</div>
+      <p>The set is described by a property of its elements: <span class="sym">A = { x : P(x) }</span>, read “the set of all x <em>such that</em> x has property P.” The colon means ‘such that’.<sup class="cite" onclick="goRef(1)" title="Reference [1]">[1]</sup></p></div>
+    <table><tr><th>Roster form</th><th>Set-builder form</th></tr>
+      <tr><td class="sym">{1, 4, 9, 16, 25}</td><td class="sym">{ x : x = n², n ∈ N, n ≤ 5 }</td></tr>
+      <tr><td class="sym">{2, 3, 5, 7, 11}</td><td class="sym">{ x : x is prime, x &lt; 12 }</td></tr>
+      <tr><td class="sym">{−1, 1}</td><td class="sym">{ x : x² = 1 }</td></tr></table>
+    <div class="box note"><div class="bh">Which form to use?</div><p>Use <strong>roster</strong> form for small sets or when you want to see the actual elements; use <strong>set-builder</strong> form for large or infinite sets, or when a rule is clearer than a list.</p></div>
+    <div class="box ex"><div class="bh">Example · From words to a set</div><div class="mono">"the multiples of 3 below 20"
+Roster:      {3, 6, 9, 12, 15, 18}
+Set-builder: { x : x = 3n, n ∈ N, x &lt; 20 }</div></div>
+  </div>`},
+
+{id:'ch3',group:'Chapters',nav:'Membership & Number Sets',ch:3,ai:true,render:()=>`
+  <div class="page" data-ai="Chapter 3 — Membership symbols ∈ and ∉; standard number sets N (naturals), W (wholes), Z (integers), Q (rationals), R (reals); the nesting N⊂W⊂Z⊂Q⊂R.">
+    <div class="eyebrow">Chapter 3 · The Symbols ∈ and ∉</div>
+    <h2 class="title">Membership &amp; Common Number Sets</h2><div class="rule"></div>
+    <p>To say an object is a member of a set we use <span class="sym">∈</span> (‘belongs to’); if it is not, <span class="sym">∉</span> (‘does not belong to’).</p>
+    ${aiActions('ch3')}
+    <div class="box ex"><div class="bh">Example · Using ∈ and ∉</div>
+      <div class="mono">Let A = {1, 2, 3, 4, 5}.
+3 ∈ A     (3 is an element of A)
+7 ∉ A     (7 is not an element of A)</div></div>
+    <h3>Standard sets of numbers</h3>
+    <table><tr><th>Symbol</th><th>Name</th><th>Members</th></tr>
+      <tr><td class="sym">N</td><td>Natural numbers</td><td class="sym">1, 2, 3, 4, …</td></tr>
+      <tr><td class="sym">W</td><td>Whole numbers</td><td class="sym">0, 1, 2, 3, …</td></tr>
+      <tr><td class="sym">Z</td><td>Integers</td><td class="sym">…, −2, −1, 0, 1, 2, …</td></tr>
+      <tr><td class="sym">Q</td><td>Rational numbers</td><td class="sym">p/q, with p, q ∈ Z, q ≠ 0</td></tr>
+      <tr><td class="sym">R</td><td>Real numbers</td><td>all points on the number line</td></tr></table>
+    <div class="box note"><div class="bh">Note</div><p>These sets are nested: <span class="sym">N ⊂ W ⊂ Z ⊂ Q ⊂ R</span>.<sup class="cite" onclick="goRef(1)" title="Reference [1]">[1]</sup></p></div>
+    <div class="box note"><div class="bh">Common mistake · ∈ vs ⊆</div><p><span class="sym">∈</span> links an <em>element</em> to a set; <span class="sym">⊆</span> links a <em>set</em> to a set. For A = {1, 2}: write <span class="sym">1 ∈ A</span> and <span class="sym">{1} ⊆ A</span> — never <span class="sym">1 ⊆ A</span> or <span class="sym">{1} ∈ A</span>.</p></div>
+    <div class="box ex"><div class="bh">Example · Number sets</div><div class="mono">−3 ∈ Z   but   −3 ∉ N
+½  ∈ Q   but   ½  ∉ Z
+√2 ∈ R   but   √2 ∉ Q</div></div>
+  </div>`},
+
+{id:'ch4',group:'Chapters',nav:'Types of Sets',ch:4,ai:true,render:()=>`
+  <div class="page" data-ai="Chapter 4 — Types of sets: empty/null set ∅, singleton, finite, infinite, equal sets (same elements), equivalent sets (same number of elements).">
+    <div class="eyebrow">Chapter 4 · Classifying Sets</div>
+    <h2 class="title">Types of Sets</h2><div class="rule"></div>
+    ${aiActions('ch4')}
+    <h4>Empty (Null) set</h4>
+    <div class="box def"><div class="bh">Definition · Empty set</div><p>A set with <strong>no elements</strong>, written <span class="sym">∅</span> or <span class="sym">{ }</span>. For example <span class="sym">{ x : x ∈ N, 1 &lt; x &lt; 2 } = ∅</span>.<sup class="cite" onclick="goRef(1)" title="Reference [1]">[1]</sup></p></div>
+    <div class="box note"><div class="bh">Common mistake</div><p>Do not write the empty set as <span class="sym">{∅}</span>. That set contains one element (namely ∅), so it is <em>not</em> empty — its size is 1.</p></div>
+    <h4>Singleton set</h4>
+    <div class="box def"><div class="bh">Definition · Singleton</div><p>A set with <strong>exactly one element</strong>, e.g. <span class="sym">{ x : x + 3 = 5 } = {2}</span>.</p></div>
+    <h4>Finite and infinite sets</h4>
+    <div class="box def"><div class="bh">Definition · Finite / Infinite</div><p>A set is <strong>finite</strong> if counting its elements ends, and <strong>infinite</strong> otherwise. The empty set is finite.</p></div>
+    <h4>Equal and equivalent sets</h4>
+    <div class="box def"><div class="bh">Definition</div><p><strong>Equal</strong> (A = B): exactly the same elements. <strong>Equivalent</strong> (A ≡ B): the same <em>number</em> of elements. Equal sets are equivalent, but not conversely.</p></div>
+    <div class="box ex"><div class="bh">Example</div>
+      <div class="mono">{1,2,3} and {3,2,1} → equal (and equivalent)
+{1,2,3} and {a,b,c} → equivalent only</div></div>
+    <h4>A quick count</h4>
+    <p>The empty set has cardinality <span class="sym">n(∅) = 0</span>; a singleton has <span class="sym">n = 1</span>. Two sets with no element in common are called <strong>disjoint</strong> (you meet them again in Chapter 7).</p>
+    <div class="box note"><div class="bh">Note</div><p>Every equal pair of sets is equivalent, but equivalent sets can look completely different: <span class="sym">{a, b, c}</span> and <span class="sym">{1, 2, 3}</span> are equivalent, not equal.</p></div>
+  </div>`},
+
+{id:'ch5',group:'Chapters',nav:'Subsets & Power Set',ch:5,ai:true,render:()=>`
+  <div class="page" data-ai="Chapter 5 — Subset A⊆B, proper subset A⊂B, superset; empty set is a subset of every set; intervals on R; power set P(A) with 2^n subsets; universal set U.">
+    <div class="eyebrow">Chapter 5 · Sets Inside Sets</div>
+    <h2 class="title">Subsets, Power Set &amp; Universal Set</h2><div class="rule"></div>
+    ${aiActions('ch5')}
+    <div class="box def"><div class="bh">Definition · Subset</div><p><span class="sym">A ⊆ B</span> if every element of A is also in B. Then B is a <strong>superset</strong> of A (<span class="sym">B ⊇ A</span>).<sup class="cite" onclick="goRef(1)" title="Reference [1]">[1]</sup></p></div>
+    <div class="box def"><div class="bh">Definition · Proper subset</div><p><span class="sym">A ⊂ B</span> if A ⊆ B and A ≠ B — B has at least one element not in A.</p></div>
+    ${figure('subset','Figure 5.1 — B ⊆ A : B lies entirely inside A')}
+    <div class="box note"><div class="bh">Always true</div><p>(1) <span class="sym">∅</span> is a subset of every set. (2) Every set is a subset of itself, <span class="sym">A ⊆ A</span>.</p></div>
+    <h3>Intervals as subsets of R</h3>
+    <table><tr><th>Notation</th><th>Meaning</th><th>Set-builder</th></tr>
+      <tr><td class="sym">[a, b]</td><td>closed</td><td class="sym">{ x : a ≤ x ≤ b }</td></tr>
+      <tr><td class="sym">(a, b)</td><td>open</td><td class="sym">{ x : a &lt; x &lt; b }</td></tr>
+      <tr><td class="sym">[a, b)</td><td>half-open</td><td class="sym">{ x : a ≤ x &lt; b }</td></tr></table>
+    <h3>Power set</h3>
+    <div class="box def"><div class="bh">Definition · Power set</div><p><span class="sym">P(A)</span> is the set of all subsets of A. If A has n elements, P(A) has <span class="sym">2ⁿ</span> elements.<sup class="cite" onclick="goRef(3)" title="Reference [3]">[3]</sup></p></div>
+    <div class="box ex"><div class="bh">Example · P({a, b})</div><div class="mono">n = 2 → 2² = 4 subsets
+P(A) = { ∅, {a}, {b}, {a, b} }</div></div>
+    <h3>Universal set</h3>
+    <div class="box def"><div class="bh">Definition · Universal set</div><p>The <strong>universal set</strong> U (or ξ) contains all objects under discussion; every other set is a subset of U.</p></div>
+    <div class="box note"><div class="bh">Counting subsets</div><p>A set with <span class="sym">n</span> elements has <span class="sym">2ⁿ</span> subsets in all, of which <span class="sym">2ⁿ − 1</span> are <strong>proper</strong> subsets (every subset except the set itself).</p></div>
+    <div class="box ex"><div class="bh">Example · P({1, 2, 3})</div><div class="mono">n = 3 → 2³ = 8 subsets:
+∅, {1}, {2}, {3},
+{1,2}, {1,3}, {2,3}, {1,2,3}</div></div>
+  </div>`},
+
+{id:'ch6',group:'Chapters',nav:'Venn Diagrams',ch:6,ai:true,render:()=>`
+  <div class="page" data-ai="Chapter 6 — Venn diagrams: rectangle for U, circles for sets, overlaps for shared elements; introduced by John Venn; a proof aid not a proof.">
+    <div class="eyebrow">Chapter 6 · Picturing Sets</div>
+    <h2 class="title">Venn Diagrams</h2><div class="rule"></div>
+    <p>A <strong>Venn diagram</strong>, introduced by John Venn<sup class="cite" onclick="goRef(7)" title="Reference [7]">[7]</sup>, represents sets pictorially: a rectangle for the universal set U, circles for sets, and overlaps for shared elements.</p>
+    ${aiActions('ch6')}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      ${figure('disjoint','Figure 6.1 — Disjoint sets: A ∩ B = ∅')}
+      ${figure('subset','B ⊆ A')}
+    </div>
+    <div class="box note"><div class="bh">Note</div><p>A Venn diagram builds intuition and helps verify identities like De Morgan's laws — but it is a proof aid, not a proof by itself.</p></div>
+    <div class="box def" style="border-color:var(--ai-line)"><div class="bh" style="color:var(--ai)">✦ Explore</div>
+      <p>The next chapter's operations are all interactive. Jump to the <a onclick="go('ch7')" style="cursor:pointer">Operations explorer →</a></p></div>
+    <h3>Reading a Venn diagram</h3>
+    <p>Every point inside a circle is an element of that set; a point in the overlap belongs to both sets; a point inside the rectangle but outside all circles belongs to none of them (it lies in the complement).</p>
+    <div class="box note"><div class="bh">Looking ahead</div><p>With three sets the picture grows to three overlapping circles and seven regions — see <a onclick="go('ch12')" style="cursor:pointer">Chapter 12 →</a>.</p></div>
+  </div>`},
+
+{id:'ch7',group:'Chapters',nav:'Operations on Sets',ch:7,ai:true,render:()=>`
+  <div class="page" data-ai="Chapter 7 — Operations: union A∪B, intersection A∩B, difference A−B, complement A′, symmetric difference A△B, with A={1,2,3,4}, B={3,4,5,6}.">
+    <div class="eyebrow">Chapter 7 · Combining Sets</div>
+    <h2 class="title">Operations on Sets</h2><div class="rule"></div>
+    <p>Sets combine to form new sets. Throughout, take <span class="sym">A = {1, 2, 3, 4}</span> and <span class="sym">B = {3, 4, 5, 6}</span>.</p>
+    ${aiActions('ch7')}
+    <div class="explorer">
+      <div style="font-family:var(--disp);font-weight:600;font-size:13px;margin-bottom:10px">Interactive operations explorer</div>
+      <div class="exgrid">
+        <div class="venn" id="chVenn">${venn('union')}</div>
+        <div><div class="ops" id="chOps"></div><div class="exinfo" id="chInfo"></div></div>
+      </div>
+    </div>
+    <h4>Union (A ∪ B)</h4>
+    <div class="box def"><div class="bh">Definition</div><p><span class="sym">A ∪ B = { x : x ∈ A or x ∈ B }</span> — in A, or B, or both.<sup class="cite" onclick="goRef(1)" title="Reference [1]">[1]</sup> Common elements are written once: <span class="sym">{1,2,3,4,5,6}</span>.</p></div>
+    <h4>Intersection (A ∩ B)</h4>
+    <div class="box def"><div class="bh">Definition</div><p><span class="sym">A ∩ B = { x : x ∈ A and x ∈ B } = {3, 4}</span>. If A ∩ B = ∅ the sets are <strong>disjoint</strong>.</p></div>
+    <h4>Difference (A − B)</h4>
+    <div class="box def"><div class="bh">Definition</div><p><span class="sym">A − B = { x : x ∈ A and x ∉ B } = {1, 2}</span>. In general A − B ≠ B − A.</p></div>
+    <h4>Complement (A′)</h4>
+    <div class="box def"><div class="bh">Definition</div><p>For a universal set U, <span class="sym">A′ = U − A = { x : x ∈ U and x ∉ A }</span>.</p></div>
+    <div class="box note"><div class="bh">Note</div><p>Symmetric difference <span class="sym">A △ B = (A − B) ∪ (B − A) = {1, 2, 5, 6}</span> — elements in exactly one set.</p></div>
+    <h3>Properties worth remembering</h3>
+    <ul>
+      <li>Union and intersection are both <strong>commutative</strong> and <strong>associative</strong>.</li>
+      <li><span class="sym">A ∩ B ⊆ A ⊆ A ∪ B</span> — the intersection is the smallest, the union the largest.</li>
+      <li><span class="sym">A − B</span>, <span class="sym">A ∩ B</span> and <span class="sym">B − A</span> are pairwise disjoint and together form <span class="sym">A ∪ B</span>.</li>
+    </ul>
+    <div class="box ex"><div class="bh">Example · Complement</div><div class="mono">U = {1,…,10}, A = {2,4,6,8,10}
+A′ = {1, 3, 5, 7, 9}   (the odd numbers in U)</div></div>
+  </div>`},
+
+{id:'ch8',group:'Chapters',nav:'Algebra of Sets',ch:8,ai:true,render:()=>`
+  <div class="page" data-ai="Chapter 8 — Laws: idempotent, identity, commutative, associative, distributive, complement, and De Morgan's laws (A∪B)'=A'∩B' and (A∩B)'=A'∪B'.">
+    <div class="eyebrow">Chapter 8 · The Rules Operations Obey</div>
+    <h2 class="title">Algebra of Sets (Laws)</h2><div class="rule"></div>
+    ${aiActions('ch8')}
+    <table><tr><th>Law</th><th>Union form</th><th>Intersection form</th></tr>
+      <tr><td>Idempotent</td><td class="sym">A ∪ A = A</td><td class="sym">A ∩ A = A</td></tr>
+      <tr><td>Identity</td><td class="sym">A ∪ ∅ = A</td><td class="sym">A ∩ U = A</td></tr>
+      <tr><td>Commutative</td><td class="sym">A ∪ B = B ∪ A</td><td class="sym">A ∩ B = B ∩ A</td></tr>
+      <tr><td>Associative</td><td class="sym">(A∪B)∪C = A∪(B∪C)</td><td class="sym">(A∩B)∩C = A∩(B∩C)</td></tr>
+      <tr><td>Distributive</td><td class="sym">A∪(B∩C)=(A∪B)∩(A∪C)</td><td class="sym">A∩(B∪C)=(A∩B)∪(A∩C)</td></tr>
+      <tr><td>Complement</td><td class="sym">A ∪ A′ = U</td><td class="sym">A ∩ A′ = ∅</td></tr>
+      <tr><td>De Morgan</td><td class="sym">(A∪B)′ = A′∩B′</td><td class="sym">(A∩B)′ = A′∪B′</td></tr></table>
+    <h3>De Morgan's laws</h3>
+    <ul>
+      <li>The complement of a union is the intersection of complements: <span class="sym">(A ∪ B)′ = A′ ∩ B′</span>.</li>
+      <li>The complement of an intersection is the union of complements: <span class="sym">(A ∩ B)′ = A′ ∪ B′</span>.<sup class="cite" onclick="goRef(5)" title="Reference [5]">[5]</sup></li>
+    </ul>
+    <div class="box ex"><div class="bh">Example · Verifying distributivity</div>
+      <div class="mono">A={1,2}, B={2,3}, C={3,4}
+LHS: A∪(B∩C) = {1,2}∪{3} = {1,2,3}
+RHS: (A∪B)∩(A∪C) = {1,2,3}∩{1,2,3,4} = {1,2,3}  ✓</div></div>
+    <h3>Absorption law</h3>
+    <p>Two more identities that simplify expressions fast: <span class="sym">A ∪ (A ∩ B) = A</span> and <span class="sym">A ∩ (A ∪ B) = A</span>.<sup class="cite" onclick="goRef(3)" title="Reference [3]">[3]</sup></p>
+    <div class="box ex"><div class="bh">Example · Verifying De Morgan</div><div class="mono">U = {1..6}, A = {1,2,3}, B = {2,4}
+(A∪B)′ = {1,2,3,4}′ = {5,6}
+A′∩B′  = {4,5,6}∩{1,3,5,6} = {5,6}   ✓</div></div>
+    <div class="box note"><div class="bh">Why it matters</div><p>These laws are the algebra behind logic and digital circuits: ∩ behaves like AND, ∪ like OR, and De Morgan's laws let engineers simplify circuits.</p></div>
+  </div>`},
+
+{id:'ch9',group:'Chapters',nav:'Cardinality & Counting',ch:9,ai:true,render:()=>`
+  <div class="page" data-ai="Chapter 9 — Cardinality n(A); inclusion–exclusion n(A∪B)=n(A)+n(B)−n(A∩B); disjoint case; survey word problems.">
+    <div class="eyebrow">Chapter 9 · Counting the Elements</div>
+    <h2 class="title">Cardinality &amp; Practical Problems</h2><div class="rule"></div>
+    ${aiActions('ch9')}
+    <div class="box def"><div class="bh">Definition · Cardinality</div><p><span class="sym">n(A)</span> is the number of distinct elements in a finite set A. If A = {a,e,i,o,u}, then n(A) = 5.<sup class="cite" onclick="goRef(1)" title="Reference [1]">[1]</sup></p></div>
+    <h3>The inclusion–exclusion principle</h3>
+    <p>Adding n(A) and n(B) counts the overlap twice; subtracting it once corrects the count.<sup class="cite" onclick="goRef(5)" title="Reference [5]">[5]</sup></p>
+    <div class="box key"><div class="bh" style="color:var(--set-a)">Key formula</div><div class="f">n(A ∪ B) = n(A) + n(B) − n(A ∩ B)</div></div>
+    <div class="box ex"><div class="bh">Example · Survey</div>
+      <div class="mono">Class of 40: 25 like cricket, 20 football, 10 both.
+n(C ∪ F) = 25 + 20 − 10 = 35 like at least one.
+Neither = 40 − 35 = 5.</div></div>
+    <h3>Only-A and only-B</h3>
+    <p>From the same two sets you can also count the parts: <span class="sym">only A = n(A) − n(A ∩ B)</span> and <span class="sym">only B = n(B) − n(A ∩ B)</span>.</p>
+    <div class="box ex"><div class="bh">Example · Another survey</div><div class="mono">80 students: 50 play chess, 35 carrom, 20 both.
+At least one = 50 + 35 − 20 = 65
+Only chess   = 50 − 20 = 30
+Neither      = 80 − 65 = 15</div></div>
+    <div class="box note"><div class="bh">Three sets</div><p>For three sets the counting formula extends — see the three-set inclusion–exclusion in <a onclick="go('ch12')" style="cursor:pointer">Chapter 12 →</a>.</p></div>
+  </div>`},
+
+{id:'ch10',group:'Chapters',nav:'Solved Examples',ch:10,ai:true,render:()=>`
+  <div class="page" data-ai="Chapter 10 — Solved examples across roster form, operations, power set, De Morgan verification, and inclusion-exclusion word problems.">
+    <div class="eyebrow">Chapter 10 · Step by Step</div>
+    <h2 class="title">Solved Examples</h2><div class="rule"></div>
+    ${aiActions('ch10')}
+    ${[
+      ['Write A = { x : x ∈ Z and x² &lt; 20 } in roster form.',
+       '±4 → 16 &lt; 20 ✓ ,  ±5 → 25 &gt; 20 ✗\nA = {−4, −3, −2, −1, 0, 1, 2, 3, 4}'],
+      ['A = {1,2,3,4,5}, B = {2,4,6,8}. Find A∪B, A∩B, A−B.',
+       'A ∪ B = {1, 2, 3, 4, 5, 6, 8}\nA ∩ B = {2, 4}\nA − B = {1, 3, 5}'],
+      ['List all subsets of {p, q, r} and give n(P(A)).',
+       'n = 3 → 2³ = 8 subsets:\n∅, {p}, {q}, {r}, {p,q}, {p,r}, {q,r}, {p,q,r}\nn(P(A)) = 8'],
+      ['U={1..10}, A={1,2,3,4}, B={2,4,6,8}. Verify (A∪B)′ = A′∩B′.',
+       'A∪B = {1,2,3,4,6,8} → (A∪B)′ = {5,7,9,10}\nA′={5,6,7,8,9,10}, B′={1,3,5,7,9,10}\nA′∩B′ = {5,7,9,10}  ✓'],
+      ['Of 60 people, 27 drink tea, 42 coffee, each ≥ one. How many drink both?',
+       '60 = 27 + 42 − n(T∩C)\nn(T∩C) = 69 − 60 = 9'],
+      ['If A = {x : x ∈ N, x ≤ 6} and B = {x : x is even, x ≤ 10}, find A ∩ B.',
+       'A = {1,2,3,4,5,6}, B = {2,4,6,8,10}\nA ∩ B = {2, 4, 6}'],
+      ['Are {1,2,3} and { x : x ∈ N, x &lt; 4 } equal?',
+       'The second set is {1,2,3}.\nSame elements → the sets are equal.'],
+      ['Of 50 people, 30 read English, 25 read Hindi, 10 read both. At least one?',
+       'n(E∪H) = 30 + 25 − 10 = 45 read at least one\nNeither = 50 − 45 = 5']
+     ].map((q,i)=>`<div class="box def"><div class="bh">Solved problem ${i+1}</div>
+        <p style="font-weight:600;font-family:var(--body)">${q[0]}</p>
+        <div class="mono">${q[1]}</div></div>`).join('')}
+  </div>`},
+
+{id:'ch11',group:'Chapters',nav:'Practice Exercise',ch:11,ai:true,render:()=>`
+  <div class="page" data-ai="Chapter 11 — Practice questions on roster/set-builder conversion, operations, subsets, De Morgan verification, and inclusion-exclusion.">
+    <div class="eyebrow">Chapter 11 · Test Yourself</div>
+    <h2 class="title">Practice Exercise</h2><div class="rule"></div>
+    <p>Attempt each question, then reveal the full worked solution.</p>
+    ${aiActions('ch11')}
+    <div id="practice"></div>
+    <div class="box def" style="border-color:var(--ai-line);margin-top:20px"><div class="bh" style="color:var(--ai)">✦ Fresh practice</div>
+      <p>Want more? Use <strong>Take a quiz</strong> above for interactive questions, or <strong>Flashcards</strong> to revise the key terms.</p></div>
+  </div>`},
+
+{id:'ch12',group:'Chapters',nav:'Three-Set Venn Diagrams',ch:12,ai:true,render:()=>`
+  <div class="page" data-ai="Chapter 12 — Three-set Venn diagrams: three overlapping circles, seven regions, and the three-set inclusion-exclusion formula n(A∪B∪C)=n(A)+n(B)+n(C)−n(A∩B)−n(B∩C)−n(A∩C)+n(A∩B∩C).">
+    <div class="eyebrow">Chapter 12 · Three Sets at Once</div>
+    <h2 class="title">Venn Diagrams with Three Sets</h2><div class="rule"></div>
+    <p>Many real problems involve <strong>three</strong> sets at once. The Venn diagram then uses three overlapping circles, dividing the universe into <strong>seven</strong> regions inside the circles (plus the region outside them all).</p>
+    ${aiActions('ch12')}
+    ${figure('three','Figure 12.1 — Three sets A, B, C and their seven regions')}
+    <h3>The seven regions</h3>
+    <ul>
+      <li>Three "only" regions — <span class="sym">A only, B only, C only</span>.</li>
+      <li>Three "pair" regions — <span class="sym">A∩B, B∩C, A∩C</span> (outside the centre).</li>
+      <li>One centre region — <span class="sym">A∩B∩C</span>, common to all three.</li>
+    </ul>
+    <h3>Three-set inclusion–exclusion</h3>
+    <div class="box key"><div class="bh" style="color:var(--set-a)">Key formula</div><div class="f" style="font-size:14.5px">n(A∪B∪C) = n(A)+n(B)+n(C) − n(A∩B) − n(B∩C) − n(A∩C) + n(A∩B∩C)</div></div>
+    <p>The pattern: <strong>add</strong> the singles, <strong>subtract</strong> the pairs, then <strong>add back</strong> the triple — which the subtractions removed once too often.<sup class="cite" onclick="goRef(5)" title="Reference [5]">[5]</sup></p>
+    <div class="box ex"><div class="bh">Example · Three activities</div><div class="mono">100 students — Football 40, Cricket 45, Tennis 30.
+F∩C = 15, C∩T = 12, F∩T = 10, all three = 5.
+At least one = 40+45+30 − 15−12−10 + 5 = 83
+None = 100 − 83 = 17</div></div>
+    <div class="box note"><div class="bh">Note</div><p>The centre <span class="sym">A∩B∩C</span> is the only region shared by all three sets — fill it in first when solving these problems.</p></div>
+  </div>`},
+
+{id:'ch13',group:'Chapters',nav:'Applications of Sets',ch:13,ai:true,render:()=>`
+  <div class="page" data-ai="Chapter 13 — Applications of sets: surveys and counting, logic (AND/OR as intersection/union), computer science (databases, search filters, data types), and everyday classification.">
+    <div class="eyebrow">Chapter 13 · Sets in the Real World</div>
+    <h2 class="title">Applications of Sets</h2><div class="rule"></div>
+    <p>Sets are not only an abstract idea — they are the natural language for any collection of things, and they turn up across science, computing and everyday life.</p>
+    ${aiActions('ch13')}
+    <h3>Surveys and market research</h3>
+    <p>Whenever we count how many people like tea, coffee, or both, we are using union, intersection and the inclusion–exclusion principle from Chapters 9 and 12.</p>
+    <h3>Logic and reasoning</h3>
+    <p>The word <strong>AND</strong> behaves like intersection <span class="sym">(∩)</span> and <strong>OR</strong> like union <span class="sym">(∪)</span>. De Morgan's laws describe how "not (A and B)" relates to "not A or not B" — the very rule engineers use to simplify digital circuits.<sup class="cite" onclick="goRef(5)" title="Reference [5]">[5]</sup></p>
+    <h3>Computer science</h3>
+    <ul>
+      <li><strong>Databases:</strong> query results are sets of records; <span class="sym">UNION</span>, <span class="sym">INTERSECT</span> and <span class="sym">EXCEPT</span> are exactly ∪, ∩ and −.</li>
+      <li><strong>Search &amp; filters:</strong> combining conditions ("red AND under ₹500") intersects result sets.</li>
+      <li><strong>Data types:</strong> a type is essentially the set of values a variable is allowed to take.<sup class="cite" onclick="goRef(8)" title="Reference [8]">[8]</sup></li>
+    </ul>
+    <div class="box ex"><div class="bh">Example · A filter as a set</div><div class="mono">Products = universal set U
+Red   = { x : x is red }
+Cheap = { x : price &lt; 500 }
+"Red and cheap" = Red ∩ Cheap</div></div>
+    <div class="box note"><div class="bh">Takeaway</div><p>Once you can model a problem as sets, the operations and laws in this book give you a reliable way to reason about it — and to count.</p></div>
+  </div>`},
+
+/* ---------- BACK MATTER ---------- */
+{id:'appendix',group:'Back Matter',nav:'Appendix · Summary',render:()=>`
+  <div class="page">
+    <div class="eyebrow">Appendix A</div><h2 class="title">Summary &amp; Formula Sheet</h2><div class="rule"></div>
+    <h3>Symbols</h3>
+    <table><tr><th>Symbol</th><th>Meaning</th><th>Symbol</th><th>Meaning</th></tr>
+      <tr><td class="sym">∈ / ∉</td><td>(not) belongs to</td><td class="sym">⊆ / ⊂</td><td>subset / proper</td></tr>
+      <tr><td class="sym">∅</td><td>empty set</td><td class="sym">⊇</td><td>superset</td></tr>
+      <tr><td class="sym">∪ / ∩</td><td>union / intersection</td><td class="sym">A′</td><td>complement</td></tr>
+      <tr><td class="sym">− / △</td><td>difference / sym. diff.</td><td class="sym">P(A)</td><td>power set</td></tr>
+      <tr><td class="sym">n(A)</td><td>cardinality</td><td class="sym">U</td><td>universal set</td></tr></table>
+    <h3>Key facts</h3>
+    <ul>
+      <li>A set is a well-defined collection of distinct objects.</li>
+      <li>Two forms: roster <span class="sym">{1,2,3}</span> and set-builder <span class="sym">{ x : P(x) }</span>.</li>
+      <li><span class="sym">∅</span> is a subset of every set; every set is a subset of itself.</li>
+      <li>A set with n elements has <span class="sym">2ⁿ</span> subsets.</li>
+      <li>De Morgan: <span class="sym">(A∪B)′ = A′∩B′</span>, <span class="sym">(A∩B)′ = A′∪B′</span>.</li>
+      <li>Disjoint sets: <span class="sym">n(A∪B) = n(A) + n(B)</span>.</li>
+    </ul>
+    <div class="box key"><div class="bh" style="color:var(--set-a)">The one formula to remember</div><div class="f">n(A ∪ B) = n(A) + n(B) − n(A ∩ B)</div></div>
+  </div>`},
+
+{id:'refs',group:'Back Matter',nav:'References',render:()=>`
+  <div class="page">
+    <div class="eyebrow">Back Matter</div><h2 class="title">References</h2><div class="rule"></div>
+    <p class="hint">Listed in IEEE style; cited in the text as [n].</p>
+    <ol class="refs">
+      <li>National Council of Educational Research and Training, <em>Mathematics: Textbook for Class XI</em>. New Delhi, India: NCERT, 2021, ch. 1, pp. 1–22.</li>
+      <li>P. R. Halmos, <em>Naive Set Theory</em>. New York, NY, USA: Springer-Verlag, 1974.</li>
+      <li>S. Lipschutz, <em>Schaum's Outline of Set Theory and Related Topics</em>, 2nd ed. New York, NY, USA: McGraw-Hill, 1998.</li>
+      <li>G. Cantor, <em>Contributions to the Founding of the Theory of Transfinite Numbers</em>, P. E. B. Jourdain, Transl. New York, NY, USA: Dover, 1955.</li>
+      <li>K. H. Rosen, <em>Discrete Mathematics and Its Applications</em>, 8th ed. New York, NY, USA: McGraw-Hill, 2019, ch. 2.</li>
+      <li>R. D. Sharma, <em>Mathematics for Class XI</em>. New Delhi, India: Dhanpat Rai, 2020.</li>
+      <li>J. Venn, “On the diagrammatic and mechanical representation of propositions and reasonings,” <em>The London, Edinburgh, and Dublin Philosophical Magazine</em>, vol. 10, no. 59, pp. 1–18, Jul. 1880.</li>
+      <li>I. Stewart and D. Tall, <em>The Foundations of Mathematics</em>, 2nd ed. Oxford, U.K.: Oxford Univ. Press, 2015.</li>
+    </ol>
+  </div>`},
+
+{id:'index',group:'Back Matter',nav:'Index',render:()=>`
+  <div class="page">
+    <div class="eyebrow">Back Matter</div><h2 class="title">Index</h2><div class="rule"></div>
+    <p class="hint">Tap any term to jump to its chapter.</p>
+    <div class="index" id="indexList"></div>
+    <div class="credit">Introductory Notes on Sets · Interactive Digital Book · Prepared by Akash Singh (Roll No. 26225002, MCA, Section 1MCA) · Reference: NCERT Class XI Mathematics, Chapter 1.</div>
+  </div>`},
+
+{id:'backcover',group:'Back Matter',nav:'Back Cover',render:()=>`
+  <div class="page coverpage backcover">
+    <div class="cov-frame"></div>
+    <div class="cov-inner">
+      <div class="cov-top">
+        <div class="cov-tag">Introductory Notes on Sets</div>
+      </div>
+      <div class="bc-mid">
+        <div class="cov-badge bc-badge">${emblem('white')}</div>
+        <p class="bc-quote">“A set is a Many that allows itself to be thought of as a One.”<span>— Georg Cantor</span></p>
+        <div class="cov-div"><span></span>◆<span></span></div>
+        <p class="bc-desc">A complete, NCERT-level introduction to set theory — from the very idea of a collection through Venn diagrams and the algebra of sets to counting with the inclusion–exclusion principle.</p>
+        <ul class="bc-list">
+          <li>Thirteen illustrated chapters with worked examples</li>
+          <li>An interactive Venn-diagram explorer</li>
+          <li>Built-in quizzes, key points and flashcards</li>
+          <li>Appendix, IEEE references and a linked index</li>
+        </ul>
+      </div>
+      <div class="cov-bottom">
+        <div class="cov-name" style="font-size:19px">Akash Singh</div>
+        <div class="cov-meta">Roll No. 26225002 · MCA · Section 1MCA</div>
+        <div class="cov-thin"></div>
+        <div class="cov-meta2">Faculty Guide — Dr. Abhinav Singhal</div>
+        <div class="cov-ed">First Edition · 2026 · End of Book</div>
+      </div>
+    </div>
+  </div>`},
+];
+
+/* index term → chapter */
+const INDEX=[
+  ['Cantor, Georg','ch1'],['Cardinality','ch9'],['Complement','ch7'],['De Morgan’s laws','ch8'],
+  ['Difference of sets','ch7'],['Disjoint sets','ch6'],['Distributive law','ch8'],['Element (membership)','ch3'],
+  ['Empty set','ch4'],['Equal sets','ch4'],['Equivalent sets','ch4'],['Finite set','ch4'],
+  ['Inclusion–exclusion','ch9'],['Infinite set','ch4'],['Intersection','ch7'],['Interval','ch5'],
+  ['Power set','ch5'],['Proper subset','ch5'],['Roster form','ch2'],['Set (definition)','ch1'],
+  ['Set-builder form','ch2'],['Singleton set','ch4'],['Subset','ch5'],['Symmetric difference','ch7'],
+  ['Union','ch7'],['Universal set','ch5'],['Venn diagram','ch6'],
+  ['Three-set Venn diagram','ch12'],['Three-set inclusion–exclusion','ch12'],
+  ['Absorption law','ch8'],['Applications of sets','ch13'],['Sets in computer science','ch13'],['Logic and sets','ch13'],
+];
+
+const PRACTICE=[
+  'Write { x : x is a letter in MATHEMATICS } in roster form.',
+  'Is {0} the empty set? Justify your answer.',
+  'A = {1,2,3,4,5,6}, B = {2,4,6,8}: find A∪B, A∩B, A−B and B−A.',
+  'Write all subsets of {1, 2} and identify the proper subsets.',
+  'With U={1..12}, A={multiples of 2}, B={multiples of 3}, verify (A∩B)′ = A′∪B′.',
+  'Of 35 students, 24 like Mathematics and 16 like Science; 8 like both. How many like at least one? How many like neither?',
+  'Write A = { x : x is a letter of the word GEOMETRY } in roster form and give n(A).',
+  'For U = {1..8}, A = {1,2,3,4}, B = {3,4,5,6}, verify (A ∩ B)′ = A′ ∪ B′.',
+  'In a survey of 100 students, 60 like tea, 50 like coffee and 20 like both. How many like at least one? How many like neither?',
+];
+
+/* =========================================================
+   STUDY FEATURES  (all offline — work after deployment)
+   ========================================================= */
+const KEYPOINTS={
+  ch1:["A set is a well-defined collection of distinct objects.","Well-defined = membership is unambiguous; distinct = no repeats.","Named with capital letters; elements written in { }.","Order and repetition don't matter."],
+  ch2:["Roster form lists the elements: {1, 2, 3}.","Set-builder states a property: { x : P(x) }.","The colon ‘:’ is read as ‘such that’.","Use an ellipsis … only for a clear pattern."],
+  ch3:["∈ means ‘belongs to’; ∉ means ‘does not belong to’.","N ⊂ W ⊂ Z ⊂ Q ⊂ R.","N naturals, W wholes, Z integers, Q rationals, R reals.","√2 and π are real but not rational."],
+  ch4:["Empty set ∅ has no elements; {∅} is NOT empty.","A singleton has exactly one element.","Finite: counting ends. Infinite: it never does.","Equal = same elements; equivalent = same count."],
+  ch5:["A ⊆ B: every element of A is also in B.","A ⊂ B: subset and A ≠ B (proper).","∅ is a subset of every set; A ⊆ A.","P(A) has 2ⁿ subsets; U is the universal set."],
+  ch6:["Rectangle = U, circles = sets, overlap = shared elements.","Introduced by John Venn.","A diagram builds intuition — it is not a proof."],
+  ch7:["Union A∪B: in A or B or both.","Intersection A∩B: in both.","Difference A−B: in A but not B.","Complement A′ = U − A; A△B = exactly one set."],
+  ch8:["Commutative, associative and distributive laws hold.","De Morgan: (A∪B)′ = A′∩B′ and (A∩B)′ = A′∪B′.","Identity: A∪∅ = A, A∩U = A.","Complement: A∪A′ = U, A∩A′ = ∅."],
+  ch9:["n(A) = number of distinct elements in A.","n(A∪B) = n(A) + n(B) − n(A∩B).","Disjoint sets: n(A∪B) = n(A) + n(B).","Used for survey and counting problems."],
+  ch10:["Convert between roster and set-builder forms.","Compute unions, intersections and differences carefully.","Verify identities such as De Morgan with real sets."],
+  ch11:["Attempt every question before checking the solution.","Use set notation in your working.","Revisit the chapter if a question is unclear."],
+  ch12:["Three sets give a Venn diagram with three circles and seven regions.","The centre region is A∩B∩C.","n(A∪B∪C)=n(A)+n(B)+n(C)−n(A∩B)−n(B∩C)−n(A∩C)+n(A∩B∩C).","Add singles, subtract pairs, add back the triple."],
+  ch13:["Sets model any real collection — surveys, data, categories.","∩ behaves like AND, ∪ like OR; De Morgan appears in logic and circuits.","Databases combine record sets with UNION, INTERSECT and EXCEPT.","A data type is the set of values a variable may take."]
+};
+const QUIZ={
+  ch1:[
+    {q:"Which of these is a well-defined set?",options:["Tall students in a class","Students taller than 170 cm","Interesting numbers","Good books"],answer:1,explanation:"Membership must be unambiguous; a height cutoff is objective."},
+    {q:"The set of letters in the word “SCHOOL” is:",options:["{S,C,H,O,O,L}","{S,C,H,O,L}","{S,C,H,L}","{S,C,H,O}"],answer:1,explanation:"Elements are distinct — O is written once."},
+    {q:"{1, 2, 3} and {3, 2, 1} are:",options:["different sets","the same set","not sets","disjoint"],answer:1,explanation:"Order does not matter in a set."}],
+  ch2:[
+    {q:"Set-builder form of {2, 4, 6, 8, …} is:",options:["{ x : x = 2n, n ∈ N }","{ 2,4,6,8 }","{ x : x ∈ N }","{ x : x = n² }"],answer:0,explanation:"Even naturals are 2n for n ∈ N."},
+    {q:"In set-builder notation, ‘:’ means:",options:["and","such that","belongs to","union"],answer:1,explanation:"A = { x : P(x) } reads ‘x such that P(x)’."},
+    {q:"Roster form of { x : x² = 1 } is:",options:["{1}","{−1, 1}","{1, 2}","{0, 1}"],answer:1,explanation:"Both −1 and 1 satisfy x² = 1."}],
+  ch3:[
+    {q:"Which statement is true?",options:["7 ∈ {primes}","4 ∈ {odd numbers}","6 ∈ {primes}","9 ∈ {primes}"],answer:0,explanation:"7 is prime; 6 and 9 are not; 4 is even."},
+    {q:"In N ⊂ W ⊂ Z ⊂ Q ⊂ R, the smallest set is:",options:["R","Q","N","Z"],answer:2,explanation:"Naturals sit inside all the others."},
+    {q:"√2 belongs to which set?",options:["Q","Z","R","N"],answer:2,explanation:"√2 is irrational, but still a real number."}],
+  ch4:[
+    {q:"How many elements does {∅} have?",options:["0","1","2","infinite"],answer:1,explanation:"It contains one element — the empty set."},
+    {q:"Which is a singleton set?",options:["{ x : x + 3 = 5 }","{ x : x² = 1 }","∅","{1, 2}"],answer:0,explanation:"x + 3 = 5 gives only x = 2."},
+    {q:"Equal sets are always:",options:["disjoint","equivalent","infinite","empty"],answer:1,explanation:"Same elements ⇒ same number of elements."}],
+  ch5:[
+    {q:"A set with 3 elements has how many subsets?",options:["6","8","9","3"],answer:1,explanation:"2³ = 8."},
+    {q:"The empty set ∅ is a subset of:",options:["only ∅","no set","every set","only itself"],answer:2,explanation:"∅ ⊆ A for every set A."},
+    {q:"The interval [a, b) means:",options:["a ≤ x ≤ b","a < x < b","a ≤ x < b","a < x ≤ b"],answer:2,explanation:"Square bracket includes, round bracket excludes."}],
+  ch6:[
+    {q:"In a Venn diagram, the rectangle represents:",options:["set A","set B","the universal set U","the empty set"],answer:2,explanation:"The rectangle is U."},
+    {q:"Venn diagrams are named after:",options:["Cantor","John Venn","Euler","Boole"],answer:1,explanation:"Introduced by John Venn."},
+    {q:"The overlap of two circles shows:",options:["the union","common elements","the complement","the difference"],answer:1,explanation:"Overlap = A ∩ B."}],
+  ch7:[
+    {q:"A = {1,2,3,4}, B = {3,4,5,6}. A ∩ B is:",options:["{1,2}","{3,4}","{5,6}","{1,2,3,4,5,6}"],answer:1,explanation:"Common elements are 3 and 4."},
+    {q:"For the same sets, A − B is:",options:["{1,2}","{3,4}","{5,6}","∅"],answer:0,explanation:"In A but not in B."},
+    {q:"The complement A′ is defined as:",options:["U − A","A − U","A ∪ U","∅"],answer:0,explanation:"A′ = U − A."}],
+  ch8:[
+    {q:"(A ∪ B)′ equals:",options:["A′ ∪ B′","A′ ∩ B′","A ∩ B","A ∪ B"],answer:1,explanation:"De Morgan's first law."},
+    {q:"A ∩ U equals:",options:["∅","U","A","A′"],answer:2,explanation:"Identity law for intersection."},
+    {q:"A ∪ A′ equals:",options:["∅","U","A","A′"],answer:1,explanation:"A set and its complement cover U."}],
+  ch9:[
+    {q:"n(A ∪ B) equals:",options:["n(A) + n(B)","n(A) + n(B) − n(A ∩ B)","n(A) − n(B)","n(A) × n(B)"],answer:1,explanation:"Inclusion–exclusion principle."},
+    {q:"25 like cricket, 20 football, 10 both. At least one?",options:["45","35","30","55"],answer:1,explanation:"25 + 20 − 10 = 35."},
+    {q:"If A and B are disjoint, n(A ∪ B) is:",options:["n(A) + n(B)","n(A) − n(B)","0","n(A ∩ B)"],answer:0,explanation:"No overlap to subtract."}],
+  ch12:[
+    {q:"A three-set Venn diagram has how many regions inside the circles?",options:["4","6","7","8"],answer:2,explanation:"Three overlapping circles create 7 regions."},
+    {q:"The centre region of a three-set Venn is:",options:["A∪B∪C","A∩B∩C","(A∩B)−C","∅"],answer:1,explanation:"It is common to all three sets."},
+    {q:"n(A∪B∪C)=n(A)+n(B)+n(C)−n(A∩B)−n(B∩C)−n(A∩C)+ ?",options:["0","n(A∩B∩C)","n(A∪B∪C)","1"],answer:1,explanation:"Add the triple back once."}],
+  ch13:[
+    {q:"In logic, the set operation matching “AND” is:",options:["union ∪","intersection ∩","complement ′","difference −"],answer:1,explanation:"AND keeps what is in both."},
+    {q:"A query returning rows in table A OR table B is like:",options:["A ∩ B","A − B","A ∪ B","A′"],answer:2,explanation:"OR is union."},
+    {q:"De Morgan's laws are widely used in:",options:["digital circuit design","cooking","astronomy","music"],answer:0,explanation:"They simplify logic gates."}],
+  mixed:[
+    {q:"How many subsets does a 4-element set have?",options:["8","12","16","4"],answer:2,explanation:"2⁴ = 16."},
+    {q:"(A ∩ B)′ equals:",options:["A′ ∪ B′","A′ ∩ B′","A ∪ B","∅"],answer:0,explanation:"De Morgan's second law."},
+    {q:"{0} is:",options:["the empty set","a singleton","infinite","not a set"],answer:1,explanation:"It has one element, 0."},
+    {q:"n(A∪B) with n(A)=24, n(B)=16, n(A∩B)=8:",options:["40","32","48","8"],answer:1,explanation:"24 + 16 − 8 = 32."}]
+};
+const PRACTICE_SOL=[
+  "{M, A, T, H, E, I, C, S} — each repeated letter is written only once.",
+  "No. {0} contains one element (the number 0), so it is a singleton set, not the empty set ∅.",
+  "A ∪ B = {1, 2, 3, 4, 5, 6, 8}\nA ∩ B = {2, 4, 6}\nA − B = {1, 3, 5}\nB − A = {8}",
+  "Subsets: ∅, {1}, {2}, {1, 2}.\nProper subsets (not equal to the set itself): ∅, {1}, {2}.",
+  "A = {2,4,6,8,10,12}, B = {3,6,9,12}, so A ∩ B = {6, 12}.\n(A ∩ B)′ = {1,2,3,4,5,7,8,9,10,11}.\nA′ = {1,3,5,7,9,11}, B′ = {1,2,4,5,7,8,10,11}.\nA′ ∪ B′ = {1,2,3,4,5,7,8,9,10,11}. Both sides match ✓",
+  "n(M ∪ S) = 24 + 16 − 8 = 32 like at least one subject.\nNeither = 35 − 32 = 3 students.",
+  "A = {G, E, O, M, T, R, Y}  (E is written once).  n(A) = 7.",
+  "A∩B = {3,4} → (A∩B)′ = {1,2,5,6,7,8}.\nA′ = {5,6,7,8}, B′ = {1,2,7,8}.\nA′∪B′ = {1,2,5,6,7,8}. Both match ✓",
+  "n(T∪C) = 60 + 50 − 20 = 90 like at least one.\nNeither = 100 − 90 = 10."
+];
+const FLASHCARDS=[
+  ["Set","A well-defined collection of distinct objects."],
+  ["Element  (∈)","An object that belongs to a set."],
+  ["Empty set  (∅)","A set with no elements."],
+  ["Singleton","A set with exactly one element."],
+  ["Finite set","A set whose count of elements comes to an end."],
+  ["Infinite set","A set whose elements never end."],
+  ["Equal sets","Sets having exactly the same elements."],
+  ["Equivalent sets","Sets having the same number of elements."],
+  ["Subset  (⊆)","Every element of A is also in B."],
+  ["Proper subset  (⊂)","A ⊆ B and A ≠ B."],
+  ["Power set  P(A)","The set of all subsets of A — 2ⁿ of them."],
+  ["Universal set  (U)","The set of all objects under discussion."],
+  ["Union  (∪)","Elements in A, or B, or both."],
+  ["Intersection  (∩)","Elements common to A and B."],
+  ["Difference  (A − B)","Elements in A but not in B."],
+  ["Complement  (A′)","U − A: everything not in A."],
+  ["Symmetric difference  (△)","Elements in exactly one of the two sets."],
+  ["De Morgan's laws","(A∪B)′ = A′∩B′  and  (A∩B)′ = A′∪B′."],
+  ["Cardinality  n(A)","The number of distinct elements in A."],
+  ["Inclusion–exclusion","n(A∪B) = n(A) + n(B) − n(A∩B)."],
+  ["Three-set formula","n(A∪B∪C)=n(A)+n(B)+n(C)−n(A∩B)−n(B∩C)−n(A∩C)+n(A∩B∩C)."],
+  ["Absorption law","A∪(A∩B)=A  and  A∩(A∪B)=A."]
+];
+
+function aiActions(chId){
+  return `<div class="ai-actions">
+    <button class="mini" onclick="keyPoints('${chId}',this)">◆ Key points</button>
+    <button class="mini" onclick="chapterQuiz('${chId}',this)">◆ Take a quiz</button>
+    <button class="mini g" onclick="openCards()">◆ Flashcards</button>
+  </div>`;
+}
+function keyPoints(chId,btn){
+  const wrap=btn.closest('.ai-actions');
+  if(wrap.nextElementSibling && wrap.nextElementSibling.classList.contains('kp')){ wrap.nextElementSibling.remove(); return; }
+  const pts=KEYPOINTS[chId]||[];
+  const d=document.createElement('div'); d.className='ai-inline kp';
+  d.innerHTML=`<div class="aih">◆ Key points</div><ul class="kplist">${pts.map(p=>`<li>${p}</li>`).join('')}</ul>`;
+  wrap.after(d);
+}
+function chapterQuiz(chId,btn){
+  const wrap=btn.closest('.ai-actions');
+  if(wrap.nextElementSibling && wrap.nextElementSibling.classList.contains('quiz')){ wrap.nextElementSibling.remove(); return; }
+  const set=QUIZ[chId]||QUIZ.mixed;
+  const q=document.createElement('div'); q.className='quiz';
+  wrap.after(q); renderQuiz(q,set);
+}
+function renderQuiz(wrap,quiz){
+  wrap.innerHTML='<div class="quizhead">◆ Quick quiz — tap an answer</div>';
+  let score=0,done=0;
+  quiz.forEach((item,qi)=>{
+    const c=document.createElement('div'); c.className='qcard';
+    c.innerHTML=`<div class="qq">${qi+1}. ${item.q}</div>`;
+    item.options.forEach((opt,oi)=>{
+      const b=document.createElement('button'); b.className='opt'; b.textContent=opt;
+      b.onclick=()=>{
+        if(c.dataset.done) return; c.dataset.done=1; done++;
+        [...c.querySelectorAll('.opt')].forEach((o,k)=>{
+          if(k===item.answer)o.classList.add('correct');
+          if(k===oi&&oi!==item.answer)o.classList.add('wrong');
+        });
+        if(oi===item.answer) score++;
+        const ex=document.createElement('div'); ex.className='qexp';
+        ex.textContent=(oi===item.answer?'✓ Correct. ':'✗ Not quite. ')+(item.explanation||'');
+        c.appendChild(ex);
+        if(done===quiz.length){
+          const s=document.createElement('div'); s.className='quizscore';
+          s.textContent=`Score: ${score} / ${quiz.length}`;
+          wrap.appendChild(s);
+        }
+      };
+      c.appendChild(b);
+    });
+    wrap.appendChild(c);
+  });
+}
+function renderPractice(){
+  const host=document.getElementById('practice'); if(!host) return;
+  host.innerHTML=PRACTICE.map((q,i)=>`<div class="qcard">
+     <div class="qq">${i+1}. ${q}</div>
+     <div class="ai-actions" style="margin:6px 0 0">
+       <button class="mini" onclick="revealSolution(${i},this)">◆ Show solution</button>
+     </div></div>`).join('');
+}
+function revealSolution(i,btn){
+  const card=btn.closest('.qcard');
+  const ex=card.querySelector('.sol');
+  if(ex){ ex.remove(); return; }
+  const d=document.createElement('div'); d.className='ai-inline sol';
+  d.innerHTML=`<div class="aih">◆ Solution</div><div class="solbody">${PRACTICE_SOL[i]}</div>`;
+  card.appendChild(d);
+}
+
+/* ---------- Flashcards deck ---------- */
+let fcIdx=0,fcFlipped=false,fcOrder=[...Array(FLASHCARDS.length).keys()];
+function openCards(){document.getElementById('drawer').classList.add('on');document.getElementById('scrim').classList.add('on');renderCard();}
+function closeCards(){document.getElementById('drawer').classList.remove('on');document.getElementById('scrim').classList.remove('on');}
+function renderCard(){
+  const [term,def]=FLASHCARDS[fcOrder[fcIdx]];
+  document.getElementById('fcFront').innerHTML=`<span class="fc-tag">Term</span><div class="fc-term">${term}</div>`;
+  document.getElementById('fcBack').innerHTML=`<span class="fc-tag">Definition</span><div class="fc-def">${def}</div>`;
+  fcFlipped=false; document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('cardCount').textContent=`  ${fcIdx+1} / ${FLASHCARDS.length}`;
+}
+function flipCard(){fcFlipped=!fcFlipped;document.getElementById('flashcard').classList.toggle('flipped',fcFlipped);}
+function nextCard(){fcIdx=(fcIdx+1)%FLASHCARDS.length;renderCard();}
+function prevCard(){fcIdx=(fcIdx-1+FLASHCARDS.length)%FLASHCARDS.length;renderCard();}
+function shuffleCards(){for(let i=fcOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fcOrder[i],fcOrder[j]]=[fcOrder[j],fcOrder[i]];}fcIdx=0;renderCard();}
+
+/* ---------- Page-turn sounds (Web Audio · selectable) ---------- */
+let audioCtx=null, soundChoice='none';
+function actx(){audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}
+function noiseBuffer(ctx,dur,shape){
+  const n=Math.floor(ctx.sampleRate*dur),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++){const t=i/n; d[i]=(Math.random()*2-1)*shape(t);}
+  return b;
+}
+const bell=p=>Math.pow(Math.sin(Math.PI*Math.min(1,Math.max(0,p))),1.3);
+function swish(ctx,master,{start,dur,f0,f1,lp,q=0.5,gain=0.8}){
+  const s=ctx.createBufferSource(); s.buffer=noiseBuffer(ctx,dur,bell);
+  const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=q;
+  bp.frequency.setValueAtTime(f0,start); bp.frequency.linearRampToValueAtTime(f1,start+dur);
+  const lp2=ctx.createBiquadFilter(); lp2.type='lowpass'; lp2.frequency.value=lp;
+  const g=ctx.createGain(); g.gain.value=gain;
+  s.connect(bp); bp.connect(lp2); lp2.connect(g); g.connect(master);
+  s.start(start); s.stop(start+dur);
+}
+function lowBody(ctx,master,{start,dur,lp=300,gain=0.4}){
+  const s=ctx.createBufferSource(); s.buffer=noiseBuffer(ctx,dur,bell);
+  const l=ctx.createBiquadFilter(); l.type='lowpass'; l.frequency.value=lp;
+  const g=ctx.createGain(); g.gain.value=gain;
+  s.connect(l); l.connect(g); g.connect(master);
+  s.start(start); s.stop(start+dur);
+}
+const SOUNDS={
+  soft:{label:'Soft',vol:0.26,play(ctx,m,t){swish(ctx,m,{start:t,dur:0.40,f0:1500,f1:520,lp:2600,gain:0.85});lowBody(ctx,m,{start:t,dur:0.22,lp:300,gain:0.4});}},
+  crisp:{label:'Crisp',vol:0.24,play(ctx,m,t){swish(ctx,m,{start:t,dur:0.24,f0:3200,f1:900,lp:5200,q:0.7,gain:0.9});lowBody(ctx,m,{start:t,dur:0.12,lp:360,gain:0.3});}},
+  riffle:{label:'Riffle',vol:0.24,play(ctx,m,t){for(let i=0;i<3;i++)swish(ctx,m,{start:t+i*0.055,dur:0.11,f0:2700-i*350,f1:800,lp:4400,q:0.8,gain:0.6});}},
+  paper:{label:'Paper (thick)',vol:0.26,play(ctx,m,t){swish(ctx,m,{start:t,dur:0.52,f0:1200,f1:400,lp:2000,gain:0.85});lowBody(ctx,m,{start:t,dur:0.30,lp:240,gain:0.6});}},
+  whoosh:{label:'Whoosh',vol:0.22,play(ctx,m,t){swish(ctx,m,{start:t,dur:0.46,f0:900,f1:300,lp:1500,q:0.4,gain:0.9});}},
+  none:{label:'Off',vol:0,play(){}}
+};
+function flipSound(){
+  if(soundChoice==='none') return;
+  try{
+    const ctx=actx(), t=ctx.currentTime+0.005, snd=SOUNDS[soundChoice]||SOUNDS.soft;
+    const m=ctx.createGain(); m.gain.value=snd.vol; m.connect(ctx.destination);
+    snd.play(ctx,m,t);
+  }catch(e){}
+}
+function buildSoundMenu(){
+  const menu=document.createElement('div'); menu.className='sndmenu'; menu.id='sndMenu';
+  menu.innerHTML='<div class="sndhead">Page-turn sound</div>'+Object.entries(SOUNDS).map(([k,v])=>
+    `<button data-k="${k}">${v.label}<span class="dot">●</span></button>`).join('');
+  document.body.appendChild(menu);
+  function mark(){menu.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.k===soundChoice));}
+  menu.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    soundChoice=b.dataset.k; mark();
+    document.getElementById('soundBtn').textContent=soundChoice==='none'?'🔇':'🔊';
+    flipSound(); menu.classList.remove('on');
+  });
+  mark(); return menu;
+}
+
+/* =========================================================
+   NAV / ROUTER
+   ========================================================= */
+let idx=0; let lastDir='next'; let LABELS=[]; let booted=false;
+function roman(n){const v=[[1000,'m'],[900,'cm'],[500,'d'],[400,'cd'],[100,'c'],[90,'xc'],[50,'l'],[40,'xl'],[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']];let r='';for(const[a,s]of v){while(n>=a){r+=s;n-=a;}}return r;}
+function buildLabels(){let rn=0,an=0;LABELS=PAGES.map(p=>{if(p.id==='cover'||p.id==='backcover')return'';if(p.group==='Front Matter'){rn++;return roman(rn);}an++;return String(an);});}
+function buildNav(){
+  const nav=document.getElementById('nav'); let html=''; let g=null;
+  PAGES.forEach((p,i)=>{
+    if(p.group!==g){g=p.group;html+=`<div class="navgroup">${g}</div>`;}
+    const num=p.ch?`<span class="n">${p.ch}</span>`:`<span class="n"></span>`;
+    html+=`<div class="navlink" data-i="${i}" data-nav="${p.nav.toLowerCase()}" onclick="show(${i})">${num}<span>${p.nav}</span></div>`;
+  });
+  nav.innerHTML=html;
+}
+function buildTOC(){
+  const t=document.getElementById('tocList'); if(!t) return;
+  t.innerHTML=PAGES.filter(p=>p.id!=='cover'&&p.id!=='title'&&p.id!=='backcover').map(p=>{
+    const tag=p.ch?`Ch ${p.ch}`:(p.group==='Back Matter'||p.id==='appendix'?'§':'·');
+    return `<div class="toc-item" onclick="go('${p.id}')"><span class="tt">${p.nav}</span><span class="tn">${tag}</span></div>`;
+  }).join('');
+}
+function buildIndex(){
+  const el=document.getElementById('indexList'); if(!el) return;
+  let g=null,html='';
+  INDEX.slice().sort((a,b)=>a[0].localeCompare(b[0])).forEach(([term,ch])=>{
+    const L=term[0].toUpperCase();
+    if(L!==g){g=L;html+=`<div class="idxgroup">${L}</div>`;}
+    html+=`<div class="idx-item" onclick="go('${ch}')">${term} <span class="tn">→ ${PAGES.find(p=>p.id===ch).nav}</span></div>`;
+  });
+  el.innerHTML=html;
+}
+function show(i){
+  i=Math.max(0,Math.min(PAGES.length-1,i));
+  const changed=(i!==idx);
+  const dir=i>idx?'next':(i<idx?'prev':lastDir);
+  lastDir=dir; idx=i;
+  const p=PAGES[idx];
+  const stage=document.getElementById('stage');
+  stage.innerHTML=p.render();
+  stage.querySelector('.page').classList.add('turn-'+dir);
+  // pager (skip on covers — they use the side buttons/swipe)
+  const prev=PAGES[idx-1], next=PAGES[idx+1];
+  if(p.id!=='cover' && p.id!=='backcover'){
+    stage.querySelector('.page').insertAdjacentHTML('beforeend',`<div class="pager">
+    ${prev?`<button class="pgbtn" onclick="show(${idx-1})"><span>Previous</span>${prev.nav}</button>`:`<button class="pgbtn" disabled><span>Previous</span>—</button>`}
+    ${next?`<button class="pgbtn next" onclick="show(${idx+1})"><span>Next</span>${next.nav}</button>`:`<button class="pgbtn next" disabled><span>Next</span>—</button>`}
+  </div>`);
+  }
+  // active nav
+  document.querySelectorAll('.navlink').forEach(n=>n.classList.toggle('active',+n.dataset.i===idx));
+  // crumb + progress
+  document.getElementById('crumb').innerHTML=`${p.group} &nbsp;·&nbsp; <b>${p.nav}</b>`;
+  document.getElementById('progbar').style.width=((idx)/(PAGES.length-1)*100)+'%';
+  if(booted && changed) flipSound(); booted=true;
+  // post-render hooks
+  if(p.id==='ch7') initExplorer('ch');
+  if(p.id==='contents') buildTOC();
+  if(p.id==='index') buildIndex();
+  if(p.id==='ch11') renderPractice();
+  const tp=document.getElementById('turnPrev'),tn=document.getElementById('turnNext'),ln=document.getElementById('leafnum');
+  if(tp)tp.disabled=idx===0; if(tn)tn.disabled=idx===PAGES.length-1;
+  if(ln)ln.textContent=LABELS[idx]?('—  '+LABELS[idx]+'  —'):'';
+  const lsc=document.getElementById('leafScroll'); if(lsc) lsc.scrollTop=0;
+  window.scrollTo({top:0}); document.querySelector('.reader').scrollTo?.({top:0});
+  document.getElementById('sidebar').classList.remove('on');
+  document.getElementById('scrim').classList.remove('on');
+}
+function go(id){const i=PAGES.findIndex(p=>p.id===id); if(i>=0) show(i);}
+function goRef(n){
+  go('refs');
+  setTimeout(()=>{
+    const li=document.querySelector(`.refs li:nth-child(${n})`);
+    if(li){ li.classList.add('refhi'); li.scrollIntoView({block:'center',behavior:'smooth'});
+      setTimeout(()=>li.classList.remove('refhi'),2600); }
+  },160);
+}
+
+/* explorer wiring */
+function initExplorer(which){
+  const order=['union','intersection','diffA','complement','symdiff'];
+  const opsEl=document.getElementById(which+'Ops');
+  const vennEl=document.getElementById(which+'Venn');
+  const infoEl=document.getElementById(which+'Info');
+  const glyph={union:'A ∪ B',intersection:'A ∩ B',diffA:'A − B',complement:'A′',symdiff:'A △ B'};
+  opsEl.innerHTML=order.map(m=>`<button class="op" data-m="${m}">${glyph[m]}</button>`).join('');
+  function set(m){
+    vennEl.innerHTML=venn(m);
+    opsEl.querySelectorAll('.op').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+    const o=OPS[m];
+    infoEl.innerHTML=`<div class="exname">${o.name}</div><div class="exdef">${o.def}</div><div class="exres">${o.res}</div>`;
+  }
+  opsEl.querySelectorAll('.op').forEach(b=>b.onclick=()=>set(b.dataset.m));
+  set('union');
+}
+
+/* =========================================================
+   INIT + CONTROLS
+   ========================================================= */
+/* =========================================================
+   PAGE-TURN GESTURES  (touch swipe, mouse drag, trackpad)
+   ========================================================= */
+function curPage(){return document.querySelector('#stage .page');}
+function setupGestures(){
+  const book=document.getElementById('book');
+  book.style.touchAction='pan-y';           // vertical scroll native, horizontal → us
+  let sx=0,sy=0,down=false,swiping=false,dragged=0;
+  const THRESH=55;
+
+  function begin(x,y,target){
+    if(target && target.closest('button,a,textarea,input,select,.op,.opt,.chip')) return;
+    sx=x; sy=y; down=true; swiping=false; dragged=0;
+  }
+  function move(x,y,e){
+    if(!down) return;
+    const dx=x-sx, dy=y-sy;
+    if(!swiping){
+      if(Math.abs(dx)>14 && Math.abs(dx)>Math.abs(dy)*1.25){ swiping=true; book.classList.add('grabbing'); }
+      else if(Math.abs(dy)>14){ down=false; return; }   // vertical → let it scroll
+      else return;
+    }
+    dragged=dx;
+    const atEnd=(idx===0&&dx>0)||(idx===PAGES.length-1&&dx<0);
+    const f=atEnd?0.22:0.55;
+    const pg=curPage();
+    if(pg){ pg.style.transition='none'; pg.style.transformOrigin=dx<0?'left center':'right center';
+      pg.style.transform=`translateX(${dx*f}px) rotateY(${dx*-0.035}deg)`; }
+    if(e && e.cancelable) e.preventDefault();   // stop horizontal scroll/selection
+  }
+  function end(){
+    if(!down) return; down=false; book.classList.remove('grabbing');
+    const pg=curPage();
+    if(swiping && Math.abs(dragged)>THRESH && !(idx===0&&dragged>0) && !(idx===PAGES.length-1&&dragged<0)){
+      if(pg) pg.style.transform=''; show(dragged<0?idx+1:idx-1);
+    }else if(pg){ pg.style.transition='transform .28s ease'; pg.style.transform='';
+      setTimeout(()=>{if(pg) pg.style.transition='';},300); }
+    swiping=false;
+  }
+
+  // --- touch (phones / tablets) ---
+  book.addEventListener('touchstart',e=>{ if(e.touches.length===1){const t=e.touches[0]; begin(t.clientX,t.clientY,e.target);} },{passive:true});
+  book.addEventListener('touchmove',e=>{ if(down&&e.touches.length===1){const t=e.touches[0]; move(t.clientX,t.clientY,e);} },{passive:false});
+  book.addEventListener('touchend',end,{passive:true});
+  book.addEventListener('touchcancel',end,{passive:true});
+
+  // --- mouse drag (desktop only; touch handled above) ---
+  book.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse') begin(e.clientX,e.clientY,e.target); });
+  book.addEventListener('pointermove',e=>{ if(e.pointerType==='mouse') move(e.clientX,e.clientY,e); });
+  window.addEventListener('pointerup',e=>{ if(e.pointerType==='mouse') end(); });
+  window.addEventListener('pointercancel',e=>{ if(e.pointerType==='mouse') end(); });
+
+  // --- trackpad two-finger horizontal swipe ---
+  let acc=0,lock=false;
+  document.querySelector('.reader').addEventListener('wheel',e=>{
+    if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)) return;   // vertical → scroll normally
+    e.preventDefault();
+    if(lock) return;
+    acc+=e.deltaX;
+    if(Math.abs(acc)>110){ lock=true;
+      if(acc>0 && idx<PAGES.length-1) show(idx+1);
+      else if(acc<0 && idx>0) show(idx-1);
+      acc=0; setTimeout(()=>{lock=false;},620);
+    }
+  },{passive:false});
+}
+function init(){
+  buildNav(); buildLabels(); show(0);
+  document.getElementById('turnPrev').onclick=()=>show(idx-1);
+  document.getElementById('turnNext').onclick=()=>show(idx+1);
+  document.getElementById('corner').onclick=()=>show(idx+1);
+  setupGestures();
+  // flashcards
+  document.getElementById('cardsBtn').onclick=openCards;
+  document.getElementById('closeDrawer').onclick=closeCards;
+  document.getElementById('scrim').onclick=()=>{closeCards();document.getElementById('sidebar').classList.remove('on');};
+  document.getElementById('flashcard').onclick=flipCard;
+  document.getElementById('cardNext').onclick=nextCard;
+  document.getElementById('cardPrev').onclick=prevCard;
+  document.getElementById('cardShuffle').onclick=shuffleCards;
+  renderCard();
+  // page-turn sound toggle
+  // page-turn sound picker
+  buildSoundMenu();
+  const soundBtn=document.getElementById('soundBtn');
+  soundBtn.onclick=(e)=>{e.stopPropagation();const m=document.getElementById('sndMenu');const r=soundBtn.getBoundingClientRect();
+    m.style.top=(r.bottom+6)+'px'; m.style.right=(window.innerWidth-r.right)+'px'; m.classList.toggle('on');};
+  document.addEventListener('click',e=>{if(!e.target.closest('#soundBtn')&&!e.target.closest('#sndMenu'))document.getElementById('sndMenu').classList.remove('on');});
+  // theme
+  document.getElementById('themeBtn').onclick=()=>{
+    const d=document.documentElement.getAttribute('data-theme')==='dark';
+    document.documentElement.setAttribute('data-theme',d?'light':'dark');
+  };
+  // font size
+  const sizes=['16px','17px','19px','21px']; let si=1;
+  document.getElementById('fontBtn').onclick=()=>{si=(si+1)%sizes.length;document.documentElement.style.setProperty('--fs',sizes[si]);};
+  // menu (mobile)
+  document.getElementById('menuBtn').onclick=()=>{document.getElementById('sidebar').classList.toggle('on');document.getElementById('scrim').classList.toggle('on');};
+  // search
+  const sb=document.getElementById('search');
+  sb.addEventListener('input',()=>{
+    const q=sb.value.toLowerCase().trim();
+    document.querySelectorAll('.navlink').forEach(n=>{
+      n.classList.toggle('hide', q && !n.dataset.nav.includes(q));
+    });
+    document.querySelectorAll('.navgroup').forEach(g=>g.style.display=q?'none':'');
+  });
+  sb.addEventListener('keydown',e=>{if(e.key==='Enter'){const first=[...document.querySelectorAll('.navlink:not(.hide)')][0];if(first)show(+first.dataset.i);sb.value='';sb.dispatchEvent(new Event('input'));}});
+  // keyboard nav
+  document.addEventListener('keydown',e=>{
+    if(document.activeElement.tagName==='TEXTAREA'||document.activeElement.tagName==='INPUT')return;
+    if(e.key==='ArrowRight')show(idx+1);
+    if(e.key==='ArrowLeft')show(idx-1);
+  });
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
